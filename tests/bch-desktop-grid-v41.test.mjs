@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import ts from "typescript";
-import {CONGRESS_FORMAL_HEADING,congressShortName} from "../src/lib/congress-title.ts";
+import {CONGRESS_FORMAL_HEADING,CONGRESS_ORGANIZATION_HEADING,congressShortName} from "../src/lib/congress-title.ts";
 import {formatBchCandidateName} from "../src/lib/bch-display-name.ts";
 
 const require=createRequire(import.meta.url);
@@ -42,7 +42,7 @@ function render(items){
   })};
   if(name==="lucide-react")return icons;
   if(name==="@daformat/react-swipeable-cards")return {SwipeableCards:swipes};
-   if(name==="@/lib/congress-title")return {CONGRESS_FORMAL_HEADING,congressShortName};
+   if(name==="@/lib/congress-title")return {CONGRESS_FORMAL_HEADING,CONGRESS_ORGANIZATION_HEADING,congressShortName};
    if(name==="@/lib/bch-display-name")return {formatBchCandidateName};
   throw new Error("Unexpected import "+name);
  },mod,mod.exports);
@@ -64,6 +64,30 @@ test("Desktop BCH grid renders every matching candidate, preserving order and fu
  assert.match(html,/Đồng Nai/);
 });
 
+test("Four-part BCH names have responsive type and balanced wrapping, never ellipsis",()=>{
+ const html=render([
+  candidate(1,"Trần Anh"),
+  candidate(2,"Nguyễn Thị Thu Hằng"),
+  candidate(3,"Nguyễn Nguyễn Phương Phương"),
+  candidate(4,"Nguyễn Thị Hồng Bích Chi")
+ ]);
+ const names=[...html.matchAll(/<h3 class="([^"]+)">([^<]+)<\/h3>/g)];
+ assert.equal(names.length,4);
+ assert.deepEqual(names.map(match=>match[2]),[
+  "TRẦN ANH","NGUYỄN THỊ THU HẰNG",
+  "NGUYỄN NGUYỄN PHƯƠNG PHƯƠNG","NGUYỄN THỊ HỒNG BÍCH CHI"
+ ]);
+ for(const match of names){
+  assert.match(match[1],/\[text-wrap:balance\]/);
+  assert.match(match[1],/w-full min-w-0/);
+  assert.doesNotMatch(match[1],/truncate|text-ellipsis|line-clamp|whitespace-nowrap/);
+ }
+ assert.match(names[0][1],/text-\[clamp\(21px,5vw,26px\)\]/);
+ assert.match(names[1][1],/text-\[clamp\(18px,4\.8vw,23px\)\]/);
+ assert.match(names[2][1],/text-\[clamp\(16px,4\.4vw,21px\)\]/);
+ assert.match(names[3][1],/text-\[clamp\(16px,4vw,20px\)\]/);
+});
+
 test("Desktop grid uses lazily loaded photos; mobile swipe remains a separate region",()=>{
  assert.match(source,/lg:hidden"><BchCandidateSlides/);
  assert.match(source,/hidden lg:block"><BchCandidateGrid/);
@@ -76,9 +100,9 @@ test("Desktop grid uses lazily loaded photos; mobile swipe remains a separate re
   assert.match(page,/\.eq\("congress_id",congressId\)/);
  for(const example of [
   {kind:"hoi_sinh_vien",name:"Đại hội đại biểu Hội sinh viên Việt Nam khoa Công nghệ thông tin",
-   heading:CONGRESS_FORMAL_HEADING.hoi_sinh_vien,specific:"Khoa Công nghệ thông tin"},
+   heading:CONGRESS_ORGANIZATION_HEADING.hoi_sinh_vien,specific:"Khoa Công nghệ thông tin"},
   {kind:"doan",name:"Đại hội Đại biểu Đoàn TNCS Hồ Chí Minh Chi đoàn 25DTN",
-   heading:CONGRESS_FORMAL_HEADING.doan,specific:"Chi đoàn 25DTN"}
+   heading:CONGRESS_ORGANIZATION_HEADING.doan,specific:"Chi đoàn 25DTN"}
  ]){
   const item=candidate(1,"Nguyễn Thị Thu Hằng");
   item.congressName=example.name;
@@ -88,5 +112,6 @@ test("Desktop grid uses lazily loaded photos; mobile swipe remains a separate re
   assert.ok(html.includes(">"+example.specific+"</p>"));
   assert.equal(congressShortName(example.name,example.kind),example.specific);
   assert.equal((html.match(new RegExp(example.heading,"g"))||[]).length,1);
+   assert.ok(!html.includes(CONGRESS_FORMAL_HEADING[example.kind]),"Full congress heading must not appear on BCH cards");
  }
 });

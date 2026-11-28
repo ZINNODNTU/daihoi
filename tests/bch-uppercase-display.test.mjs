@@ -39,7 +39,8 @@ test("Đoàn/Hội delegate and guest view share uppercase rendered BCH candidat
  const guest=source("src/components/guest-congress-reader.tsx");
  const delegate=source("src/app/my-card/bch/page.tsx");
  const newCommittee=source("src/app/my-card/bch-new/page.tsx");
- assert.match(carousel,/<h3[^>]*>\{formatBchCandidateName\(candidate\.full_name\)\}<\/h3>/);
+ assert.match(carousel,/const displayName=formatBchCandidateName\(candidate\.full_name\)/);
+ assert.match(carousel,/<h3[^>]*>\{displayName\}<\/h3>/);
  assert.match(carousel,/\{formatBchCandidateName\(item\.full_name\)\}<\/option>/);
  assert.match(carousel,/aria-label=\{"Hồ sơ "\+formatBchCandidateName\(candidate\.full_name\)\}/);
  assert.match(carousel,/function BchCandidateGrid/);

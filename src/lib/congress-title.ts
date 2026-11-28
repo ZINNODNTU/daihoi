@@ -5,6 +5,11 @@
  * BTC forms only edit the institution/branch-specific part of that title.
  */
 export type CongressTitleKind="doan"|"hoi_sinh_vien";
+/** Compact organization labels for BCH cards. Full formal headings remain unchanged in documents and database. */
+export const CONGRESS_ORGANIZATION_HEADING:Record<CongressTitleKind,string>={
+ doan:"Đoàn TNCS Hồ Chí Minh",
+ hoi_sinh_vien:"Hội Sinh viên Việt Nam"
+};
 export const CONGRESS_FORMAL_HEADING:Record<CongressTitleKind,string>={
  doan:"Đại hội Đại biểu Đoàn TNCS Hồ Chí Minh",
  hoi_sinh_vien:"Đại hội Đại biểu Hội Sinh viên Việt Nam"

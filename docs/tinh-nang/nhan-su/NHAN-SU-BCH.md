@@ -16,6 +16,14 @@ Trang trong menu Đại hội: **Trích ngang nhân sự BCH**.
 - Áp dụng thống nhất ở flashcard vuốt trên điện thoại, lưới flashcard máy tính, menu chuyển thẻ, cổng đại biểu, cổng khách, danh sách quản lý, kiểm phiếu và màn hình ra mắt BCH khóa mới.
 - Chỉ định dạng tại lớp hiển thị bằng `formatBchCandidateName` (`src/lib/bch-display-name.ts`); **không ghi đè `full_name` trong Supabase**, không tự thay đổi giá trị biểu mẫu, dữ liệu Excel hay logic tìm kiếm/sắp xếp. Không cần migration.
 
+## Tối ưu họ tên dài trên flashcard (28/11/2026)
+
+- Giữ nguyên họ tên **IN HOA, đầy đủ dấu** của ứng cử viên BCH Đoàn/Hội; không cắt dấu ba chấm hoặc ẩn chữ cuối.
+- Tên từ **4 thành phần** được dùng cỡ chữ responsive nhỏ hơn khi card hẹp; tên rất dài (5 từ trở lên hoặc từ 30 ký tự) tiếp tục co hợp lý, không hạ dưới 16px.
+- CSS `text-wrap: balance` chia đều số từ giữa hai dòng nếu màn hình quá hẹp để hiển thị một dòng; tránh bố cục 3 từ ở dòng trên và một từ đơn lẻ dòng dưới.
+- Áp dụng tự động tại `CandidateProfile` chung của cổng **đại biểu và khách mời** trên **điện thoại và máy tính**, bao gồm hồ sơ BCH khóa mới. Không làm đổi nội dung Supabase, API, Excel hoặc ảnh.
+- Phần đầu flashcard BCH hiển thị hai tầng gọn: **Đoàn TNCS Hồ Chí Minh** hoặc **Hội Sinh viên Việt Nam** ở dòng trên; **tên khoa/đơn vị** tách từ tên Đại hội ở dòng dưới. Không lặp lại cụm "Đại hội Đại biểu" trong flashcard; tiêu đề Đại hội đầy đủ ở khu vực khác vẫn giữ nguyên.
+
 ## Các trường dữ liệu (bắt buộc)
 
 Họ tên, Năm sinh, Quê quán, Dân tộc, Trình độ, Năm vào Đoàn,

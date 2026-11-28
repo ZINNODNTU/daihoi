@@ -7,7 +7,7 @@
  import {ArrowLeft,ArrowRight,GraduationCap,MapPin,Search,UserRound,Users} from "lucide-react";
  import type {BchCandidate} from "@/lib/bch-candidates";
 import {formatBchCandidateName} from "@/lib/bch-display-name";
-import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "@/lib/congress-title";
+import {CONGRESS_ORGANIZATION_HEADING,congressShortName,type CongressTitleKind} from "@/lib/congress-title";
 
  type Candidate=BchCandidate&{congressName:string;congressKind:CongressTitleKind};
  type BchCardVariant="candidate"|"new";
@@ -58,6 +58,15 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
  }
 
  function CandidateProfile({candidate,foreground,variant="candidate"}:{candidate:Candidate;foreground:boolean;variant?:BchCardVariant}){
+ const displayName=formatBchCandidateName(candidate.full_name);
+ const words=displayName.split(/\s+/).filter(Boolean).length;
+ // Fit four-part Vietnamese names on narrow cards whenever possible.
+ // For exceptionally long names, balanced wrapping avoids an orphan last word.
+ const nameSize=words>=5||displayName.length>=30
+  ?"text-[clamp(16px,4vw,20px)]"
+  :words===4
+   ?displayName.length>=25?"text-[clamp(16px,4.4vw,21px)]":"text-[clamp(18px,4.8vw,23px)]"
+   :"text-[clamp(21px,5vw,26px)]";
   const photoUrl="/api/bch-candidates/"+candidate.id+"/photo?w=160&v="+encodeURIComponent(candidate.updated_at);
  const specificCongressName=congressShortName(candidate.congressName,candidate.congressKind);
    const [failedSrc,setFailedSrc]=useState<string|null>(null);
@@ -75,8 +84,8 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
     <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#e2bf7f]">HỒ SƠ TRÍCH NGANG</p>
     <h2 className="mt-2 text-[14px] font-extrabold leading-6 text-white sm:text-[15px]">{variant==="new"?"BAN CHẤP HÀNH KHÓA MỚI":"NHÂN SỰ GIỚI THIỆU BCH"}</h2>
     <div className="mx-auto mt-2 max-w-[320px] text-center">
-    <p className="text-[11px] font-semibold leading-[1.5] text-[#bed2df]">{CONGRESS_FORMAL_HEADING[candidate.congressKind]}</p>
-    <p className="mt-1.5 break-words text-[15px] font-extrabold leading-[1.4] text-white">{specificCongressName||"Chưa cập nhật tên Đại hội"}</p>
+    <p className="text-[12px] font-bold leading-[1.45] text-[#bed2df]">{CONGRESS_ORGANIZATION_HEADING[candidate.congressKind]}</p>
+    <p className="mt-1.5 break-words text-[15px] font-extrabold leading-[1.4] text-white [text-wrap:balance]">{specificCongressName||"Chưa cập nhật tên khoa/đơn vị"}</p>
    </div>
    </header>
    <div className="relative -mt-8 flex flex-1 flex-col px-3 pb-5 text-center sm:px-5 sm:pb-6">
@@ -88,7 +97,7 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
       <span className="flex h-full w-full items-center justify-center text-[#a1b4c3]"><UserRound size={43}/></span>}
     </div>
     <span className="mt-3 inline-flex rounded-full bg-[#edf4f9] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.08em] text-[#276b91]">{variant==="new"?"ỦY VIÊN BCH KHÓA MỚI":"ỨNG CỬ VIÊN BCH"}</span>
-    <h3 className="mt-2 break-words text-[clamp(21px,5vw,26px)] font-extrabold leading-[1.18] tracking-[-.03em] text-[#213b59]">{formatBchCandidateName(candidate.full_name)}</h3>
+    <h3 className={"mt-2 w-full min-w-0 break-words font-extrabold leading-[1.22] tracking-[-.035em] text-[#213b59] [text-wrap:balance] "+nameSize}>{displayName}</h3>
     <p className="mt-2 min-h-[34px] text-[12px] font-semibold leading-5 text-[#54728b]">{candidate.current_position}</p>
     <dl className="mt-4 divide-y divide-[#eaf0f4] rounded-[12px] border border-[#e0e9ef] bg-[#fafcfe] px-3 text-left sm:px-4">
      {facts.map(([label,value])=><div key={label} className="grid grid-cols-[86px_minmax(0,1fr)] gap-2 py-2.5 text-[12px] sm:grid-cols-[94px_minmax(0,1fr)] sm:gap-3 sm:py-3">
