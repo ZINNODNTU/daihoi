@@ -4,6 +4,10 @@
 
 Đại hội số là nền tảng điều hành nhiều Đại hội Đoàn/Hội với **Next.js, Supabase, Google Drive** và Vercel (khi triển khai). Phần tài liệu được tổ chức theo **mục đích sử dụng**, không chỉ theo mốc phiên bản.
 
+## Giám sát người truy cập, sức khỏe và sự cố hệ thống (28/11/2026)
+
+- [Trung tâm giám sát V85](huong-dan/GIAM-SAT-TRUY-CAP-V85.md): bộ đếm người trực tuyến và đang tương tác, báo cáo truy cập theo ngày, sự cố 24 giờ, phân quyền Admin/BTC; hướng dẫn migration, bảo mật, đối chiếu các repository mã nguồn mở và kiểm thử trước production.
+
 ## Xóa đại biểu, tài khoản và xem trước ảnh nguồn (15/11/2026)
 
 - [Quản lý xóa đại biểu / xóa tài khoản / liên kết ảnh V88](huong-dan/XOA-DAI-BIEU-TAI-KHOAN-ANH-LIEN-KET-V88.md): hai thao tác xóa riêng có xác nhận mã, bảo toàn điểm danh và tài khoản ở Đại hội khác; chỉ gợi ý ảnh nguồn thật sự khớp và hiển thị ảnh xem trước kèm thông tin nguồn.

@@ -7,7 +7,7 @@ import {
  Armchair,ArrowRight,BarChart3,ChartColumnIncreasing,ChevronDown,ChevronRight,
  CircleUserRound,ClipboardCheck,ClipboardList,FileText,Images,LayoutGrid,LogOut,Menu,
  PanelLeftClose,PanelLeftOpen,QrCode,ScrollText,Search,Settings2,ShieldCheck,
- UserRoundCog,Users,X
+ UserRoundCog,Users,Wifi,X
 } from "lucide-react";
 import {BrandMark,type CongressKind} from "@/components/brand-mark";
 import {AdminErrorMonitor} from "@/components/admin-error-monitor";
@@ -38,10 +38,12 @@ export function AppShell({children,name,congressId,congressName,
  const triggerRef=useRef<HTMLButtonElement>(null);
  const overview:NavItem={name:congressId?"Tất cả Đại hội":"Tổng quan hệ thống",href:"/dashboard",icon:LayoutGrid};
  const logs:NavItem={name:"Nhật ký hệ thống",href:"/dashboard/system-logs"+(congressId?"?congressId="+encodeURIComponent(congressId):""),icon:ScrollText};
- const globalAccess:NavItem={name:"RBAC · Toàn bộ tài khoản",href:"/dashboard/access"+(congressId?"?congressId="+encodeURIComponent(congressId):""),icon:ShieldCheck};
+ const monitoring:NavItem={name:"Giám sát hệ thống",href:"/dashboard/monitoring"+(congressId?"?congressId="+encodeURIComponent(congressId):""),icon:Wifi};
+  const globalAccess:NavItem={name:"RBAC · Toàn bộ tài khoản",href:"/dashboard/access"+(congressId?"?congressId="+encodeURIComponent(congressId):""),icon:ShieldCheck};
  const media:NavItem={name:"Thư viện ảnh Đại hội",href:"/dashboard/media"+(congressId?"?congressId="+encodeURIComponent(congressId):""),icon:Images};
  const myAccount:NavItem={name:"Tài khoản & bảo mật",href:"/account",icon:CircleUserRound};
- const base=congressId?"/congresses/"+congressId:"";
+ const canAccessMonitoring=!previewMode&&(canViewSystemLogs||accessRole==="admin");
+  const base=congressId?"/congresses/"+congressId:"";
  const canUse=(ability:CongressAbility)=>effectiveAbilities?effectiveAbilities.includes(ability):canCongress(accessRole,ability);
 
  // All links are built only from capabilities resolved in the server layout.
@@ -85,9 +87,10 @@ export function AppShell({children,name,congressId,congressName,
    ].filter((item):item is NavItem=>Boolean(item))},
    {id:"congress-admin",title:"Quản trị Đại hội",items:adminItems}
   ]:[]),
-  ...(canViewSystemLogs?[{id:"system-admin",title:"Quản trị hệ thống",items:[globalAccess,media,logs]}]:[])
+  ...(canAccessMonitoring?[{id:"monitoring",title:"Giám sát trực tiếp",items:[monitoring]}]:[]),
+   ...(canViewSystemLogs?[{id:"system-admin",title:"Quản trị hệ thống",items:[globalAccess,media,logs]}]:[])
  ].filter(group=>group.items.length>0);
- const items=[overview,...congressItems,...adminItems,...(canViewSystemLogs?[globalAccess,media,logs]:[]),myAccount];
+ const items=[overview,...congressItems,...adminItems,...(canAccessMonitoring?[monitoring]:[]),...(canViewSystemLogs?[globalAccess,media,logs]:[]),myAccount];
  const active=findAdminNavActive(previewRoute||path,items,overview);
  const mobileItems=congressId?congressItems.filter(item=>[
   base,base+"/attendance",base+"/delegates",base+"/ballots",base+"/bch-candidates",
