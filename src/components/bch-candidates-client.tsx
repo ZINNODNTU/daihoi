@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import {DelegatePhotoEditor} from "@/components/delegate-photo-editor";
 import {makeBchWorkbookRows,parseBchImportMatrix,sortBchCandidates,sortBchCandidatesByVietnameseName,validateBchInput,type BchCandidate} from "@/lib/bch-candidates";
+import {formatBchCandidateName} from "@/lib/bch-display-name";
 
 type DelegateOption={id:string;full_name:string;position:string;code:string;photo_path:string|null};
 type PhotoTarget={kind:"form"}|{kind:"existing";candidate:BchCandidate};
@@ -61,9 +62,9 @@ function BchPortrait({candidate,large=false}:{
   "h-[62px] w-[46px] shrink-0 rounded-lg border border-[#d8e7ef] bg-white object-cover";
  return candidate.photo_path&&failedSrc!==src?<Image unoptimized src={src}
    onError={()=>setFailedSrc(src)}
-  alt={"Ảnh nhân sự "+candidate.full_name} {...dimensions} loading="lazy" className={className}/>:
+  alt={"Ảnh nhân sự "+formatBchCandidateName(candidate.full_name)} {...dimensions} loading="lazy" className={className}/>:
   <div className={"flex shrink-0 items-center justify-center rounded-lg border border-[#e0eaf0] bg-[#edf4f8] text-[#9bafbb] "+
-   (large?"h-[86px] w-16":"h-[62px] w-[46px]")} aria-label={"Chưa có ảnh của "+candidate.full_name}>
+   (large?"h-[86px] w-16":"h-[62px] w-[46px]")} aria-label={"Chưa có ảnh của "+formatBchCandidateName(candidate.full_name)}>
    <UserRound size={large?27:21}/>
   </div>;
 }
@@ -119,7 +120,7 @@ export function BchCandidatesClient({
    candidate.id===photoTarget.candidate.id?{...candidate,...updated}:candidate
   ));
   setPhotoTarget(null);
-  setNotice(updated.unchanged?"Ảnh BCH giống bản đang lưu, không tạo thêm tệp.":"Đã cập nhật ảnh chân dung cho "+photoTarget.candidate.full_name+".");
+  setNotice(updated.unchanged?"Ảnh BCH giống bản đang lưu, không tạo thêm tệp.":"Đã cập nhật ảnh chân dung cho "+formatBchCandidateName(photoTarget.candidate.full_name)+".");
  }
  async function copyDelegatePhoto(){
   if(!selectedDelegate?.photo_path||busy)return;
@@ -265,7 +266,7 @@ export function BchCandidatesClient({
  }
  async function remove(item:BchCandidate){
   if(!canManage||busy)return;
-  if(!window.confirm("Xóa "+item.full_name+" khỏi danh sách giới thiệu BCH? Thao tác này không xóa hồ sơ đại biểu."))return;
+  if(!window.confirm("Xóa "+formatBchCandidateName(item.full_name)+" khỏi danh sách giới thiệu BCH? Thao tác này không xóa hồ sơ đại biểu."))return;
   setBusy(true);setError("");setNotice("");
   try{
    const response=await fetch("/api/bch-candidates",{
@@ -436,7 +437,7 @@ export function BchCandidatesClient({
          <th className="px-2 py-2">Chức vụ</th>
         </tr></thead>
         <tbody>{importPreview.parsed.rows.slice(0,5).map((item,index)=><tr key={index} className="border-b border-[#edf2f5]">
-         <td className="px-2 py-2">{index+1}</td><td className="px-2 py-2 font-semibold">{item.full_name}</td>
+         <td className="px-2 py-2">{index+1}</td><td className="px-2 py-2 font-semibold">{formatBchCandidateName(item.full_name)}</td>
          <td className="px-2 py-2">{item.birth_year}</td><td className="px-2 py-2">{item.hometown}</td>
          <td className="px-2 py-2">{item.current_position}</td>
         </tr>)}</tbody>
@@ -556,30 +557,30 @@ export function BchCandidatesClient({
        className={dragId===item.id?"bg-[#e9f4f9] opacity-60":dragId?"hover:bg-[#e7f3f8]":""}>
       <td className="text-center font-bold text-[#577d94]">
         <span className="inline-flex items-center gap-1.5">
-         {canManage&&<GripVertical size={16} aria-label={"Kéo để sắp xếp "+item.full_name} className={canReorder?"cursor-grab text-[#678ba2]":"text-[#c2d0d9]"}/>}
+         {canManage&&<GripVertical size={16} aria-label={"Kéo để sắp xếp "+formatBchCandidateName(item.full_name)} className={canReorder?"cursor-grab text-[#678ba2]":"text-[#c2d0d9]"}/>}
          {sorted.findIndex(c=>c.id===item.id)+1}
         </span>
        </td>
       <td><BchPortrait candidate={item}/></td>
-      <td className="min-w-[175px] font-bold text-[#214d6a]">{item.full_name}</td>
+      <td className="min-w-[175px] font-bold text-[#214d6a]">{formatBchCandidateName(item.full_name)}</td>
       <td>{item.birth_year}</td><td>{item.hometown}</td>
       <td>{item.ethnicity}</td><td>{item.education_level}</td>
       <td>{item.union_join_year}</td><td>{item.current_position}</td>
       {canManage&&<td><div className="flex flex-wrap gap-1.5">
-       <button type="button" title="Đưa lên một vị trí" aria-label={"Chuyển "+item.full_name+" lên"}
+       <button type="button" title="Đưa lên một vị trí" aria-label={"Chuyển "+formatBchCandidateName(item.full_name)+" lên"}
         className="btn btn-secondary !min-h-8 !px-2 !text-xs" disabled={!canReorder||sorted[0]?.id===item.id}
         onClick={()=>moveCandidate(item.id,-1)}><ArrowUp size={15}/></button>
-       <button type="button" title="Đưa xuống một vị trí" aria-label={"Chuyển "+item.full_name+" xuống"}
+       <button type="button" title="Đưa xuống một vị trí" aria-label={"Chuyển "+formatBchCandidateName(item.full_name)+" xuống"}
         className="btn btn-secondary !min-h-8 !px-2 !text-xs" disabled={!canReorder||sorted.at(-1)?.id===item.id}
         onClick={()=>moveCandidate(item.id,1)}><ArrowDown size={15}/></button>
-       <button type="button" aria-label={"Thêm hoặc sửa ảnh "+item.full_name}
+       <button type="button" aria-label={"Thêm hoặc sửa ảnh "+formatBchCandidateName(item.full_name)}
         className="btn btn-secondary !min-h-8 !px-2 !text-xs"
         onClick={()=>setPhotoTarget({kind:"existing",candidate:item})} disabled={busy}>
         <Camera size={15}/>{item.photo_path?"Sửa ảnh":"Thêm ảnh"}
        </button>
-       <button type="button" aria-label={"Sửa "+item.full_name}
+       <button type="button" aria-label={"Sửa "+formatBchCandidateName(item.full_name)}
         className="btn btn-secondary !min-h-8 !px-2 !text-xs" onClick={()=>edit(item)} disabled={busy}><Edit3 size={15}/>Sửa</button>
-       <button type="button" aria-label={"Xóa "+item.full_name}
+       <button type="button" aria-label={"Xóa "+formatBchCandidateName(item.full_name)}
         className="btn btn-secondary !min-h-8 !px-2 !text-xs" onClick={()=>void remove(item)} disabled={busy}><Trash2 size={15}/>Xóa</button>
       </div></td>}
      </tr>)}
@@ -593,7 +594,7 @@ export function BchCandidatesClient({
      <div className="flex flex-wrap items-start justify-between gap-3">
       <BchPortrait candidate={item} large/>
       <div className="min-w-0 flex-1"><p className="text-[10px] font-bold tracking-[.12em] text-[#748fa1]">NHÂN SỰ {String(sorted.findIndex(c=>c.id===item.id)+1).padStart(2,"0")}</p>
-       <h3 className="mt-1.5 text-[16px] font-extrabold text-[#254f68]">{item.full_name}</h3></div>
+       <h3 className="mt-1.5 text-[16px] font-extrabold text-[#254f68]">{formatBchCandidateName(item.full_name)}</h3></div>
       <span className="badge badge-blue">{item.birth_year}</span>
      </div>
      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 text-xs">
@@ -624,7 +625,7 @@ export function BchCandidatesClient({
   </p>
    {photoTarget&&<DelegatePhotoEditor
     title="Ảnh nhân sự giới thiệu BCH"
-    name={photoTarget.kind==="form"?form.full_name||"Nhân sự mới":photoTarget.candidate.full_name}
+    name={photoTarget.kind==="form"?form.full_name||"Nhân sự mới":formatBchCandidateName(photoTarget.candidate.full_name)}
     initialPhotoUrl={photoTarget.kind==="form"?currentFormPhoto:
      photoTarget.candidate.photo_path?bchPhotoUrl(photoTarget.candidate):null}
     onClose={()=>setPhotoTarget(null)} onSave={savePhoto}/>}

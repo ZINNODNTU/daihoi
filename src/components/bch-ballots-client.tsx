@@ -8,6 +8,7 @@ import {
 import {BchBallotEditor} from "@/components/bch-ballot-editor";
 import {BchNewCommitteeLaunch} from "@/components/bch-new-committee-launch";
 import {ballotPercentage,formatBallotPercentage,sortBchBallotsByPercentage,type BchBallotCandidate} from "@/lib/bch-candidates";
+import {formatBchCandidateName} from "@/lib/bch-display-name";
 
 type Props={
  congressId:string;congressName:string;congressCode:string;
@@ -194,7 +195,7 @@ export function BchBallotsClient({congressId,congressName,congressCode,
        <th className="px-4 py-3">Tổng phiếu chung</th><th className="px-4 py-3">Tỷ lệ (%)</th>
       </tr></thead>
       <tbody>{visible.map(item=><tr key={item.id} className="border-t border-[#eaf0f3]">
-       <td className="px-4 py-3 font-bold text-[#244a60]">{item.full_name}</td>
+       <td className="px-4 py-3 font-bold text-[#244a60]">{formatBchCandidateName(item.full_name)}</td>
        <td className="px-4 py-3 tabular-nums">{item.votes_received===null?"Chưa nhập":number(item.votes_received)}</td>
        <td className="px-4 py-3 tabular-nums">{total===null?"—":number(total)}</td>
        <td className="px-4 py-3 font-bold tabular-nums text-[#146587]">{formatBallotPercentage(item.votes_received,total)}</td>

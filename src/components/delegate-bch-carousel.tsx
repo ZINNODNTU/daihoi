@@ -6,6 +6,7 @@
  import {SwipeableCards} from "@daformat/react-swipeable-cards";
  import {ArrowLeft,ArrowRight,GraduationCap,MapPin,Search,UserRound,Users} from "lucide-react";
  import type {BchCandidate} from "@/lib/bch-candidates";
+import {formatBchCandidateName} from "@/lib/bch-display-name";
 import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "@/lib/congress-title";
 
  type Candidate=BchCandidate&{congressName:string;congressKind:CongressTitleKind};
@@ -67,7 +68,7 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
    ["Trình độ",candidate.education_level||"—"],
    ["Năm vào Đoàn",String(candidate.union_join_year||"—")]
   ];
-  return <article aria-label={"Hồ sơ "+candidate.full_name}
+  return <article aria-label={"Hồ sơ "+formatBchCandidateName(candidate.full_name)}
    className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[#cbdde8] bg-white shadow-[0_12px_30px_rgba(23,59,85,.11)]">
    <header className="relative overflow-hidden bg-[#172a48] px-4 pb-11 pt-5 text-center text-white sm:px-5 sm:pt-6">
     <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full border-[25px] border-white/[.04]"/>
@@ -82,12 +83,12 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
     <div className="mx-auto flex h-[152px] w-[114px] overflow-hidden rounded-[11px] border-[4px] border-white bg-[#e9f1f6] shadow-[0_8px_24px_rgba(20,50,70,.16)] sm:h-[169px] sm:w-[127px]">
      {candidate.photo_path&&failedSrc!==photoUrl?<Image unoptimized loading={foreground?"eager":"lazy"}
       src={photoUrl} onError={()=>setFailedSrc(photoUrl)}
-      width={127} height={169} alt={"Ảnh nhân sự "+candidate.full_name} draggable={false}
+      width={127} height={169} alt={"Ảnh nhân sự "+formatBchCandidateName(candidate.full_name)} draggable={false}
       className="h-full w-full object-cover"/>:
       <span className="flex h-full w-full items-center justify-center text-[#a1b4c3]"><UserRound size={43}/></span>}
     </div>
     <span className="mt-3 inline-flex rounded-full bg-[#edf4f9] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.08em] text-[#276b91]">{variant==="new"?"ỦY VIÊN BCH KHÓA MỚI":"ỨNG CỬ VIÊN BCH"}</span>
-    <h3 className="mt-2 break-words text-[clamp(21px,5vw,26px)] font-extrabold leading-[1.18] tracking-[-.03em] text-[#213b59]">{candidate.full_name}</h3>
+    <h3 className="mt-2 break-words text-[clamp(21px,5vw,26px)] font-extrabold leading-[1.18] tracking-[-.03em] text-[#213b59]">{formatBchCandidateName(candidate.full_name)}</h3>
     <p className="mt-2 min-h-[34px] text-[12px] font-semibold leading-5 text-[#54728b]">{candidate.current_position}</p>
     <dl className="mt-4 divide-y divide-[#eaf0f4] rounded-[12px] border border-[#e0e9ef] bg-[#fafcfe] px-3 text-left sm:px-4">
      {facts.map(([label,value])=><div key={label} className="grid grid-cols-[86px_minmax(0,1fr)] gap-2 py-2.5 text-[12px] sm:grid-cols-[94px_minmax(0,1fr)] sm:gap-3 sm:py-3">
@@ -293,7 +294,7 @@ import {CONGRESS_FORMAL_HEADING,congressShortName,type CongressTitleKind} from "
     <span className="mb-1.5 block text-[12px] font-semibold text-[#57738b]">Chuyển nhanh đến nhân sự</span>
     <select className="field !min-h-12 !rounded-xl" value={active}
      onChange={event=>{pending.current=null;setActive(Number(event.target.value));setPreviewDirection("left");}}>
-     {items.map((item,index)=><option key={item.id} value={index}>{index+1}. {item.full_name}</option>)}
+     {items.map((item,index)=><option key={item.id} value={index}>{index+1}. {formatBchCandidateName(item.full_name)}</option>)}
     </select>
    </label>}
    <p className="flex items-center justify-center gap-2 text-center text-[11px] text-[#8297a7]">

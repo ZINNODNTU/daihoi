@@ -77,8 +77,11 @@ test("Impersonation encrypted backup: reversible only with server key, cookie st
 test("Impersonation AES GCM rejects tampering, expired backup and wrong encryption key",()=>{
  withSecret(()=>{
   const sealed=crypt.encryptActingSession(session());
-  const last=sealed.slice(-1)==="A"?"B":"A";
-  assert.equal(crypt.decryptActingSession(sealed.slice(0,-1)+last),null);
+  // Changing only the final base64url character can alter unused padding bits
+  // without changing the decoded ciphertext. Flip a middle byte instead.
+  const index=Math.floor(sealed.length/2);
+  const changed=sealed[index]==="A"?"B":"A";
+  assert.equal(crypt.decryptActingSession(sealed.slice(0,index)+changed+sealed.slice(index+1)),null);
   const wrong=session();wrong.adminId=targetId;
   assert.equal(crypt.decryptActingSession(crypt.encryptActingSession(wrong)),null);
   const stale=session();stale.createdAt-=40000;stale.expiresAt-=40000;

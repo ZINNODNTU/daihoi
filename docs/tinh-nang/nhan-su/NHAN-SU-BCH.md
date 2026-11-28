@@ -10,6 +10,12 @@ Trang trong menu Đại hội: **Trích ngang nhân sự BCH**.
 - Ảnh trên lưới desktop tải khi cuộn đến vùng nhìn thấy để tránh tải đồng loạt; ảnh lấy qua API đã phân quyền, không công khai bucket.
 - Chỉ thay đổi giao diện: không cần migration Supabase mới; cần phát hành bản build Next.js mới để xem trên website.
 
+## Chuẩn hóa chữ in hoa khi hiển thị tên ứng cử viên BCH (28/11/2026)
+
+- Họ tên ứng cử viên BCH Đoàn/Hội **luôn hiển thị CHỮ IN HOA**, có giữ đầy đủ dấu tiếng Việt, không phụ thuộc cách viết trong biểu mẫu hoặc Excel. Ví dụ: `nguyễn thị liệu` → `NGUYỄN THỊ LIỆU`.
+- Áp dụng thống nhất ở flashcard vuốt trên điện thoại, lưới flashcard máy tính, menu chuyển thẻ, cổng đại biểu, cổng khách, danh sách quản lý, kiểm phiếu và màn hình ra mắt BCH khóa mới.
+- Chỉ định dạng tại lớp hiển thị bằng `formatBchCandidateName` (`src/lib/bch-display-name.ts`); **không ghi đè `full_name` trong Supabase**, không tự thay đổi giá trị biểu mẫu, dữ liệu Excel hay logic tìm kiếm/sắp xếp. Không cần migration.
+
 ## Các trường dữ liệu (bắt buộc)
 
 Họ tên, Năm sinh, Quê quán, Dân tộc, Trình độ, Năm vào Đoàn,

@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import ts from "typescript";
 import {CONGRESS_FORMAL_HEADING,congressShortName} from "../src/lib/congress-title.ts";
+import {formatBchCandidateName} from "../src/lib/bch-display-name.ts";
 
 const require=createRequire(import.meta.url);
 const React=require("react");
@@ -42,6 +43,7 @@ function render(items){
   if(name==="lucide-react")return icons;
   if(name==="@daformat/react-swipeable-cards")return {SwipeableCards:swipes};
    if(name==="@/lib/congress-title")return {CONGRESS_FORMAL_HEADING,congressShortName};
+   if(name==="@/lib/bch-display-name")return {formatBchCandidateName};
   throw new Error("Unexpected import "+name);
  },mod,mod.exports);
  return renderToStaticMarkup(React.createElement(mod.exports.DelegateBchCarousel,{items,initialCongressId:"a"}));
@@ -54,7 +56,7 @@ test("Desktop BCH grid renders every matching candidate, preserving order and fu
  assert.match(html,/Toàn bộ 3 ứng viên BCH/);
  assert.equal((html.match(/aria-label="Hồ sơ /g)||[]).length,3);
  assert.equal((html.match(/Năm vào Đoàn/g)||[]).length,3);
- const positions=["Phan Lê Duy","Nguyễn Thị Thu Hằng","Nguyễn Thành Nhân"].map(name=>html.indexOf('aria-label="Hồ sơ '+name+'"'));
+ const positions=["Phan Lê Duy","Nguyễn Thị Thu Hằng","Nguyễn Thành Nhân"].map(name=>html.indexOf('aria-label="Hồ sơ '+formatBchCandidateName(name)+'"'));
  assert.ok(positions.every(n=>n>=0));
  assert.ok(positions[0]<positions[1]&&positions[1]<positions[2]);
  assert.match(html,/HỒ SƠ 01/);

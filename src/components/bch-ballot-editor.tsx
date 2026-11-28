@@ -3,6 +3,7 @@ import {useState,type FormEvent} from "react";
 import {AlertCircle,CheckCircle2,ClipboardList,RotateCcw,Save} from "lucide-react";
 import {ballotPercentage,formatBallotPercentage,validateBchVoteEntry,validateSharedBchTotal,
  type BchBallotCandidate,type BchVoteInputMode} from "@/lib/bch-candidates";
+import {formatBchCandidateName} from "@/lib/bch-display-name";
 
 function VoteRow({item,congressId,total,disabled,onSaved}:{
  item:BchBallotCandidate;congressId:string;total:number|null;disabled:boolean;
@@ -25,7 +26,7 @@ function VoteRow({item,congressId,total,disabled,onSaved}:{
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(disabled||busy||!changed||checked.error)return;
-  if(draft===""&&old!==""&&!window.confirm("Xóa số phiếu đã ghi nhận của "+item.full_name+"?"))return;
+  if(draft===""&&old!==""&&!window.confirm("Xóa số phiếu đã ghi nhận của "+formatBchCandidateName(item.full_name)+"?"))return;
   setBusy(true);setError("");setNotice("");
   try{
    const response=await fetch("/api/bch-candidates/ballots",{
@@ -44,7 +45,7 @@ function VoteRow({item,congressId,total,disabled,onSaved}:{
   className="rounded-xl border border-[#e1eaf0] bg-white p-3.5 sm:p-4">
   <div className="grid items-end gap-3 sm:grid-cols-[minmax(150px,1fr)_130px_132px_122px_112px]">
    <div className="min-w-0 self-center">
-    <p className="text-[13px] font-bold leading-5 text-[#264a60]">{item.full_name}</p>
+    <p className="text-[13px] font-bold leading-5 text-[#264a60]">{formatBchCandidateName(item.full_name)}</p>
     <p className="mt-1 text-[11px] text-[#70899a]">
      {item.votes_received==null?"Chưa nhập phiếu":
       "Đã lưu "+item.votes_received.toLocaleString("vi-VN")+" phiếu đạt"}
@@ -53,7 +54,7 @@ function VoteRow({item,congressId,total,disabled,onSaved}:{
    <label className="block">
     <span className="text-[11px] font-semibold text-[#486c80]">Hình thức nhập</span>
     <select value={mode} disabled={disabled||busy||total===null}
-     aria-label={"Hình thức nhập phiếu "+item.full_name}
+     aria-label={"Hình thức nhập phiếu "+formatBchCandidateName(item.full_name)}
      onChange={e=>{
       const next=e.target.value as BchVoteInputMode;
       setMode(next);
@@ -71,7 +72,7 @@ function VoteRow({item,congressId,total,disabled,onSaved}:{
      {mode==="against"?"Số phiếu ngược":"Số phiếu thuận"}
     </span>
     <input type="number" inputMode="numeric" min={0} max={total??1000000} step={1}
-     name="votes_received" aria-label={(mode==="against"?"Số phiếu ngược ":"Số phiếu thuận ")+item.full_name}
+     name="votes_received" aria-label={(mode==="against"?"Số phiếu ngược ":"Số phiếu thuận ")+formatBchCandidateName(item.full_name)}
      disabled={disabled||busy||total===null}
      value={draft} onChange={e=>{setDraft(e.target.value);setError("");setNotice("");}}
      placeholder="Nhập số phiếu" className="field mt-1 min-h-11 w-full rounded-lg tabular-nums"/>

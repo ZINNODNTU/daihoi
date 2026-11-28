@@ -4,6 +4,7 @@ import {useEffect,useState} from "react";
 import {ArrowLeft,ArrowRight,Award,CheckCircle2,Presentation,ShieldAlert,X,Send,Undo2} from "lucide-react";
 import {BrandMark} from "@/components/brand-mark";
 import {formatBallotPercentage,selectNewBchMembers,type BchBallotCandidate} from "@/lib/bch-candidates";
+import {formatBchCandidateName} from "@/lib/bch-display-name";
 
 const PAGE_SIZE=8;
 
@@ -14,7 +15,7 @@ function Portrait({candidate,allowPhoto}:{
  return <div className="relative mx-auto flex h-[120px] w-[96px] shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-[#e8f1f8] shadow-[0_8px_25px_rgba(31,62,89,.15)] sm:h-[132px] sm:w-[106px]">
   {allowPhoto&&candidate.photo_path&&!failed?
    <Image unoptimized src={"/api/bch-candidates/"+candidate.id+"/photo?w=260&v="+encodeURIComponent(candidate.updated_at)}
-    width={106} height={136} alt={"Ảnh "+candidate.full_name}
+    width={106} height={136} alt={"Ảnh "+formatBchCandidateName(candidate.full_name)}
     className="h-full w-full object-cover" onError={()=>setFailed(true)}/>:
    <span className="text-[36px] font-extrabold text-[#6a8ba2]">
     {candidate.full_name.trim().split(/\s+/).slice(-1)[0]?.slice(0,1).toUpperCase()||"?"}
@@ -179,7 +180,7 @@ export function BchNewCommitteeLaunch({candidates,total,congressName,congressId,
       </tr></thead>
       <tbody>{members.map((candidate,i)=><tr key={candidate.id} className="border-t border-[#edf2f5]">
        <td className="px-3 py-3 font-extrabold text-[#24718f]">{i+1}</td>
-       <td className="px-3 py-3 font-semibold text-[#325469]">{candidate.full_name}</td>
+       <td className="px-3 py-3 font-semibold text-[#325469]">{formatBchCandidateName(candidate.full_name)}</td>
        <td className="px-3 py-3 text-right tabular-nums">{candidate.votes_received?.toLocaleString("vi-VN")}</td>
        <td className="px-3 py-3 text-right font-extrabold tabular-nums text-[#126e8d]">
         {formatBallotPercentage(candidate.votes_received,total)}
@@ -228,7 +229,7 @@ export function BchNewCommitteeLaunch({candidates,total,congressName,congressId,
        </div>
        <Portrait candidate={candidate} allowPhoto={canViewBch}/>
        <h4 className="mt-3 break-words text-[clamp(12px,1.6vw,18px)] font-extrabold leading-snug text-[#25445b]">
-        {candidate.full_name}
+        {formatBchCandidateName(candidate.full_name)}
        </h4>
        {candidate.current_position&&<p className="mt-1 line-clamp-2 text-[11px] text-[#7b8e9a]">
         {candidate.current_position}
