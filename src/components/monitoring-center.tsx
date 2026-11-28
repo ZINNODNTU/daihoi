@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
+import {MonitoringOnlinePanel} from "@/components/monitoring-online-panel";
 import {Activity,AlertTriangle,ArrowUpRight,BarChart3,Database,Eye,RefreshCw,ShieldCheck,Users,Wifi} from "lucide-react";
 
 type Snapshot={
@@ -138,7 +139,9 @@ export function MonitoringCenter(){
      </div>
     </section>
    </div>
-   <div className="grid gap-5 xl:grid-cols-2">
+   <MonitoringOnlinePanel checkedAt={snapshot.checkedAt} online={snapshot.online}
+     active={snapshot.active} guestCount={snapshot.roles.guest||0}/>
+    <div className="grid gap-5 xl:grid-cols-2">
     <section className="rounded-2xl border border-[#dae5eb] bg-white p-5 sm:p-6">
      <h2 className="text-[15px] font-extrabold text-[#234355]">Các khu vực đang sử dụng</h2>
      <div className="mt-4 space-y-2">

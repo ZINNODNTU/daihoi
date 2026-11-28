@@ -6,6 +6,7 @@
 
 ## Giám sát người truy cập, sức khỏe và sự cố hệ thống (28/11/2026)
 
+- [Danh sách tài khoản online và biểu đồ trực tiếp V89](huong-dan/GIAM-SAT-TAI-KHOAN-ONLINE-V89.md): ai đang truy cập, lọc theo Đại hội/nhóm quyền, phiên trình duyệt và thời điểm truy cập, chỉ trong phạm vi quản trị được phép.
 - [Trung tâm giám sát V85](huong-dan/GIAM-SAT-TRUY-CAP-V85.md): bộ đếm người trực tuyến và đang tương tác, báo cáo truy cập theo ngày, sự cố 24 giờ, phân quyền Admin/BTC; hướng dẫn migration, bảo mật, đối chiếu các repository mã nguồn mở và kiểm thử trước production.
 
 ## Xóa đại biểu, tài khoản và xem trước ảnh nguồn (15/11/2026)
