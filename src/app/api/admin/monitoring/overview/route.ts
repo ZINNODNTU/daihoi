@@ -1,6 +1,8 @@
 import {NextResponse} from "next/server";
 import {getSystemLogAccess} from "@/lib/system-log-access";
 import {createAdminClient} from "@/lib/supabase/admin";
+import {summarizeLivePresence,MONITORING_LIVE_SCAN_LIMIT,type LivePresenceRow} from "@/lib/monitoring-fast-summary";
+import {MONITORING_ONLINE_WINDOW_MS,MONITORING_ACTIVE_WINDOW_MS} from "@/lib/monitoring-freshness";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -13,14 +15,21 @@ export async function GET(){
   if(!access.user)return NextResponse.json({error:"Vui lòng đăng nhập."},{status:401,headers:HEADERS});
   if(!access.allowed)return NextResponse.json({error:"Không có quyền giám sát."},{status:403,headers:HEADERS});
   const db=createAdminClient();
+  const now=Date.now();
   const scope={p_is_super:access.superAdmin,p_congress_ids:access.superAdmin?[]:access.congressIds};
+  let presenceQuery=db.from("monitoring_presence_v85")
+   .select("visitor_key,user_id,congress_id,actor_kind,area,last_seen_at,last_active_at,is_visible")
+   .eq("is_visible",true)
+   .gte("last_seen_at",new Date(now-MONITORING_ONLINE_WINDOW_MS).toISOString())
+   .order("last_seen_at",{ascending:false}).limit(MONITORING_LIVE_SCAN_LIMIT+1);
+  if(!access.superAdmin)presenceQuery=presenceQuery.in("congress_id",access.congressIds);
   const since=new Date(Date.now()-86_400_000).toISOString();
   let incidents=db.from("system_incidents").select("id",{count:"exact",head:true})
    .gte("last_seen_at",since).in("level",["critical","error"])
    .neq("resolution","resolved");
   if(!access.superAdmin)incidents=incidents.in("congress_id",access.congressIds);
   const [online,daily,incident]=await Promise.all([
-   db.rpc("monitoring_overview_v85",scope),
+   presenceQuery,
    db.rpc("monitoring_daily_summary_v85",scope),
    incidents
   ]);
@@ -30,14 +39,11 @@ export async function GET(){
    return NextResponse.json({error:"Chưa cài đặt hoặc chưa thể đọc dữ liệu giám sát V85."},
     {status:503,headers:HEADERS});
   }
-  const overview=online.data as {
-   online?:number;active?:number;sessions?:number;
-   roles?:Record<string,number>;areas?:Record<string,number>;
-   congresses?:Record<string,number>;
-  }|null;
-  if(!overview||!Number.isFinite(Number(overview.online)))
-   return NextResponse.json({error:"Không có dữ liệu giám sát hợp lệ."},
+  if(!Array.isArray(online.data)||online.data.length>MONITORING_LIVE_SCAN_LIMIT)
+   return NextResponse.json({error:"Lưu lượng vượt mức tổng hợp nhanh, vui lòng kiểm tra hệ thống."},
     {status:503,headers:HEADERS});
+  const overview=summarizeLivePresence(online.data as LivePresenceRow[],now,
+   MONITORING_ONLINE_WINDOW_MS,MONITORING_ACTIVE_WINDOW_MS);
   const congressIds=Object.keys(overview.congresses||{})
    .filter(id=>/^[0-9a-f-]{36}$/i.test(id)).slice(0,100);
   const congressNames=new Map<string,string>();

@@ -23,8 +23,9 @@ export type OnlineAccountState = {
  active:boolean;
  sessions:number;
 };
-const ONLINE_MS=3*60_000;
-const ACTIVE_MS=2*60_000;
+import {MONITORING_ONLINE_WINDOW_MS,MONITORING_ACTIVE_WINDOW_MS} from "@/lib/monitoring-freshness";
+const ONLINE_MS=MONITORING_ONLINE_WINDOW_MS;
+const ACTIVE_MS=MONITORING_ACTIVE_WINDOW_MS;
 export const ONLINE_ACCOUNT_LIMIT=250;
 export const ONLINE_SESSION_SCAN_LIMIT=800;
 export function summarizeOnlineAccounts(
@@ -32,7 +33,7 @@ export function summarizeOnlineAccounts(
 ):{accounts:OnlineAccountState[];limited:boolean}{
  const people=new Map<string,OnlineAccountState>();
  for(const row of rows){
-  if(!row.user_id || !Number.isFinite(Date.parse(row.last_seen_at)) ||
+  if(!row.user_id || !row.is_visible || !Number.isFinite(Date.parse(row.last_seen_at)) ||
    Date.parse(row.last_seen_at)<now-ONLINE_MS)continue;
   const active=Boolean(row.is_visible && row.last_active_at &&
    Date.parse(row.last_active_at)>=now-ACTIVE_MS);

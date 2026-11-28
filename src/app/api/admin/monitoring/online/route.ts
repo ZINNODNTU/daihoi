@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {getSystemLogAccess} from "@/lib/system-log-access";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {ONLINE_ACCOUNT_LIMIT,ONLINE_SESSION_SCAN_LIMIT,summarizeOnlineAccounts,type OnlinePresence} from "@/lib/monitoring-online";
+import {MONITORING_ONLINE_WINDOW_MS} from "@/lib/monitoring-freshness";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -17,7 +18,7 @@ export async function GET(){
   const now=Date.now();
   let liveQuery=db.from("monitoring_presence_v85")
    .select("user_id,congress_id,actor_kind,area,first_seen_at,last_seen_at,last_active_at,is_visible")
-   .gte("last_seen_at",new Date(now-180_000).toISOString())
+   .gte("last_seen_at",new Date(now-MONITORING_ONLINE_WINDOW_MS).toISOString()).eq("is_visible",true)
    .not("user_id","is",null).in("actor_kind",["admin","btc","delegate"])
    .order("last_seen_at",{ascending:false}).limit(ONLINE_SESSION_SCAN_LIMIT);
   // Scope the underlying query BEFORE the service-role client reads any records.

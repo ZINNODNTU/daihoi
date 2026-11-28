@@ -1,7 +1,8 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {MonitoringOnlinePanel} from "@/components/monitoring-online-panel";
+import {MONITORING_DASHBOARD_REFRESH_MS} from "@/lib/monitoring-freshness";
 import {Activity,AlertTriangle,ArrowUpRight,BarChart3,Database,Eye,RefreshCw,ShieldCheck,Users,Wifi} from "lucide-react";
 
 type Snapshot={
@@ -42,7 +43,10 @@ export function MonitoringCenter(){
  const [loading,setLoading]=useState(true);
  const [refreshing,setRefreshing]=useState(false);
  const [error,setError]=useState("");
+  const inFlight=useRef(false);
  const fetchSnapshot=useCallback(async()=>{
+  if(inFlight.current)return;
+  inFlight.current=true;
   setRefreshing(true);
   try{
    const response=await fetch("/api/admin/monitoring/overview",{
@@ -53,13 +57,13 @@ export function MonitoringCenter(){
    setSnapshot(json);setError("");
   }catch(err){
    setError(err instanceof Error?err.message:"Không đọc được dữ liệu giám sát.");
-  }finally{setLoading(false);setRefreshing(false);}
+  }finally{inFlight.current=false;setLoading(false);setRefreshing(false);}
  },[]);
  useEffect(()=>{
   const initial=window.setTimeout(()=>{void fetchSnapshot();},0);
   const interval=window.setInterval(()=>{
    if(document.visibilityState==="visible")void fetchSnapshot();
-  },20_000);
+  },MONITORING_DASHBOARD_REFRESH_MS);
   const visible=()=>{if(document.visibilityState==="visible")void fetchSnapshot();};
   document.addEventListener("visibilitychange",visible);
   return()=>{window.clearTimeout(initial);window.clearInterval(interval);document.removeEventListener("visibilitychange",visible);};
@@ -87,7 +91,7 @@ export function MonitoringCenter(){
     </button>
    </div>
    <div className="mt-5 flex flex-wrap gap-3 text-[11px] text-[#bad7dd]">
-    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#65dab5]"/> Dữ liệu làm mới mỗi 20 giây</span>
+    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#65dab5]"/> Dữ liệu làm mới khoảng mỗi 10 giây</span>
     <span>{snapshot?"Cập nhật lúc "+dateTime(snapshot.checkedAt):"Chưa có dữ liệu"}</span>
     <span>{scoped?"Phạm vi: Đại hội được phân quyền":"Phạm vi: toàn nền tảng"}</span>
    </div>
@@ -98,7 +102,7 @@ export function MonitoringCenter(){
   {loading&&!snapshot&&<div role="status" className="rounded-xl border border-[#dce7ed] bg-white p-7 text-sm text-[#607c8d]">Đang kiểm tra dữ liệu giám sát…</div>}
   {!snapshot?null:<>
    <section aria-label="Các chỉ số hệ thống" className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-    <Stat label="Người trực tuyến" value={snapshot.online} detail="Có nhịp kết nối trong 3 phút" icon={Wifi}/>
+    <Stat label="Người trực tuyến" value={snapshot.online} detail="Tab đang hiển thị, có nhịp trong 75 giây" icon={Wifi}/>
     <Stat label="Đang tương tác" value={snapshot.active} detail="Trang đang mở và hoạt động gần đây" icon={Activity}/>
     <Stat label="Phiên trình duyệt" value={snapshot.sessions} detail="Có thể nhiều hơn số người" icon={Eye}/>
     <Stat label="Khách hôm nay" value={snapshot.today} detail="Người dùng duy nhất trong ngày (giờ Việt Nam)" icon={Users}/>
@@ -174,7 +178,7 @@ export function MonitoringCenter(){
     </div>
    </section>}
    <p className="text-[11px] leading-6 text-[#8699a4]">
-    Các chỉ số online là ước lượng theo nhịp kết nối, có thể trễ tối đa khoảng 3 phút khi mất mạng.
+    Các chỉ số online là ước lượng theo nhịp kết nối, tự hết hạn khoảng 75 giây khi mất mạng; chuyển tab/đóng trang cập nhật nhanh hơn.
     Khách chưa đăng nhập được nhận diện theo phiên trình duyệt, không phải cá nhân được xác minh.
     Không lưu IP, mật khẩu, mã QR hoặc nội dung trang trong dữ liệu giám sát.
    </p>

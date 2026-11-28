@@ -9,7 +9,10 @@ function loadOnlineHelper(){
   target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS
  }}).outputText;
  const mod={exports:{}};
- new Function("module","exports",js)(mod,mod.exports);
+ new Function("module","exports","require",js)(mod,mod.exports,(name)=>{
+   if(name==="@/lib/monitoring-freshness")return {MONITORING_ONLINE_WINDOW_MS:75_000,MONITORING_ACTIVE_WINDOW_MS:60_000};
+   throw new Error("Unexpected import: "+name);
+  });
  return mod.exports;
 }
 const now=Date.parse("2026-11-28T14:30:00.000Z");
@@ -29,7 +32,7 @@ test("V89 online list deduplicates devices, retains newest screen and never iden
   row({area:"documents",last_seen_at:new Date(now-50_000).toISOString()}),
   row({area:"attendance",last_seen_at:new Date(now-20_000).toISOString()}),
   row({user_id:null,actor_kind:"guest"}),
-  row({user_id:userB,actor_kind:"btc",is_visible:false,
+  row({user_id:userB,actor_kind:"btc",is_visible:true,
    last_active_at:new Date(now-190_000).toISOString()})
  ],now);
  assert.equal(result.accounts.length,2);
@@ -43,7 +46,7 @@ test("V89 online list deduplicates devices, retains newest screen and never iden
 test("V89 rejects stale online records and enforces server-side account cap",()=>{
  const {summarizeOnlineAccounts}=loadOnlineHelper();
  const result=summarizeOnlineAccounts([
-  row({last_seen_at:new Date(now-181_000).toISOString()}),
+  row({last_seen_at:new Date(now-90_000).toISOString()}),
   row({user_id:userB,area:"home"})
  ],now,1);
  assert.equal(result.accounts.length,1);

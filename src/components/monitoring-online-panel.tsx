@@ -39,7 +39,7 @@ function OnlineTrend({points}:{points:Point[]}){
   <div className="flex flex-wrap items-start justify-between gap-3">
    <div><h2 className="text-[15px] font-extrabold text-[#234355]">Xu hướng online trực tiếp</h2>
     <p className="mt-1 text-[12px] leading-5 text-[#7d929e]">
-     Mỗi 20 giây · Biểu đồ bắt đầu từ khi bạn mở trang quản trị, không phải lịch sử trước đó.
+     Mỗi 10 giây · Biểu đồ bắt đầu từ khi bạn mở trang quản trị, không phải lịch sử trước đó.
     </p></div>
    <span className="rounded-md bg-[#eef6f8] px-3 py-1.5 text-xs font-semibold text-[#216c86]">
     {points.at(-1)?.online??0} người online
@@ -118,7 +118,7 @@ export function MonitoringOnlinePanel({checkedAt,online,active,guestCount}:{
    <div className="flex flex-wrap items-start justify-between gap-3">
     <div><h2 className="text-[16px] font-extrabold text-[#234355]">Tài khoản đang online</h2>
      <p className="mt-1 text-[12px] leading-5 text-[#7d929e]">
-      Tài khoản đã đăng nhập, có heartbeat trong 3 phút; nhiều thiết bị được gộp theo tài khoản.
+      Tài khoản đã đăng nhập, có heartbeat trong 75 giây; nhiều thiết bị được gộp theo tài khoản.
      </p></div>
     <div className="inline-flex items-center gap-2 rounded-lg border border-[#d7e8e5] bg-[#f4faf8] px-3 py-2 text-xs text-[#24684f]">
      <Wifi size={15}/><strong>{result?(String(result.accounts.length)+(result.limited?"+":"")):String(Math.max(0,online-guestCount))} tài khoản xác định</strong>
@@ -208,7 +208,7 @@ export function MonitoringOnlinePanel({checkedAt,online,active,guestCount}:{
    <div className="mt-5 border-t border-[#edf2f4] pt-3 text-[11px] leading-5 text-[#8aa0aa]">
     <span className="inline-flex items-center gap-1"><Users size={13}/> Chỉ hiển thị người có tài khoản đăng nhập.</span>
     {" "}<span className="inline-flex items-center gap-1"><Eye size={13}/> Khách ẩn danh chỉ được tính tổng.</span>
-    {" "}<span className="inline-flex items-center gap-1"><Clock3 size={13}/> Trạng thái trễ tối đa khoảng 3 phút khi mất kết nối.</span>
+    {" "}<span className="inline-flex items-center gap-1"><Clock3 size={13}/> Nếu mất kết nối, trạng thái tự hết hạn sau khoảng 75 giây.</span>
     {" "}<span className="inline-flex items-center gap-1"><Activity size={13}/> Không thu thập địa chỉ IP hoặc nội dung truy cập.</span>
    </div>
   </section>
