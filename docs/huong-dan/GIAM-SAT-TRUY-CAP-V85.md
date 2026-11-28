@@ -45,12 +45,12 @@ Các repository và tài liệu đối chiếu:
 
 1. Kiểm tra chính xác Supabase Project Ref `pnxdxdagpeyqarucdphk`; kiểm tra backup và migration lịch sử. Tuyệt đối không chạy trên project khác.
 2. Review và áp dụng **một lần** file `supabase/upgrade-monitoring-presence-v85.sql` (idempotent). Kiểm tra quyền table/RPC service_role, RLS và schema.
-3. Thiết lập biến Vercel `MONITORING_SIGNING_SECRET` mạnh (khuyến nghị); không dùng NEXT_PUBLIC cho khóa bí mật. `QR_HMAC_SECRET` đang có là fallback được phân tách miền. Không log secrets.
+3. Khuyến nghị thiết lập biến Vercel `MONITORING_SIGNING_SECRET` mạnh; không dùng NEXT_PUBLIC cho khóa bí mật. Runtime có fallback phân tách miền sang `QR_HMAC_SECRET` hoặc server Supabase secret nếu cần. Heartbeat production đã chạy thành công nhưng cấu hình biến riêng chưa được xác minh. Không log secrets.
 4. Chạy `node --test tests/monitoring-presence-v85.test.mjs`, `node --test tests/*.test.mjs`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 5. Triển khai bản mới qua GitHub/Vercel khi migration đã được xác nhận. **Mã V85 local không tự đồng nghĩa đang chạy production.**
 6. Thử trên 2 thiết bị, 2 tab cùng tài khoản; một khách chưa login; đại biểu thuộc nhiều Đại hội; tài khoản BTC khác Đại hội; người dùng thoát tab/mất mạng; xác minh trong tối đa 3 phút chỉ số giảm.
 7. Thử đủ 20 → 50 → 100 → 200 người với tài khoản riêng trên **staging**, theo dõi request/s, 429, 5xx, p95 API, số write/s Supabase và không ảnh hưởng điểm danh. Đặt ngân sách lỗi, dừng khi vượt ngưỡng.
-8. Bật dọn dữ liệu **sau khi kiểm chứng** qua task riêng gọi `SELECT public.monitoring_prune_v85();` mỗi ngày bằng service role. Giữ trạng thái tối đa 30 ngày và dữ liệu theo ngày 90 ngày. Chưa tự cấu hình lịch vì hệ thống đích cần xác thực pg_cron/quyền.
+8. **Đã kích hoạt dọn dữ liệu trên production:** migration `supabase/upgrade-monitoring-retention-cron-v85.sql` bật `pg_cron`, tạo job `daihoi-monitoring-v85-prune` (job ID 1, `active=true`) chạy lúc 19:00 UTC mỗi ngày (02:00 Việt Nam), chỉ gọi `SELECT public.monitoring_prune_v85();`. Giữ trạng thái tối đa 30 ngày và dữ liệu theo ngày 90 ngày. Kiểm tra lịch sử thực thi sau lần chạy đầu tiên.
 
 ### Môi trường development
 
@@ -74,4 +74,4 @@ Mặc định API heartbeat trả 204 **không ghi DB** nếu `VERCEL_ENV` khôn
 - Khi Supabase không sẵn sàng, monitoring báo `503` nhưng điểm danh/điều hành không chịu ảnh hưởng từ telemetry.
 - Không công bố khả năng chịu tải 200 người nếu chưa có kết quả benchmark E2E.
 
-**Trạng thái 28/11/2026:** Đã bổ sung code và migration V85 tại máy dự án; chưa chạy migration trên Supabase production, chưa commit/push/deploy, chưa enable Vercel Analytics/Sentry/Uptime Kuma.
+**Trạng thái 28/11/2026 — production đã kích hoạt:** commit V85 `40c31d0` được push lên `main` tại `ZINNODNTU/daihoi`, Vercel kiểm tra `success`; trang `/dashboard/monitoring` HTTP 200, API thống kê không xác thực HTTP 401, heartbeat production trả HTTP 204 và cấp cookie. Supabase project `pnxdxdagpeyqarucdphk`: hai bảng V85 tồn tại, RLS bật, anon/authenticated không đọc trực tiếp, service_role thực thi RPC; kiểm tra sau heartbeat ghi nhận 2 dòng presence và 2 dòng daily. Cron `daihoi-monitoring-v85-prune` đã được xác nhận active, chưa có lượt chạy định kỳ đầu tiên. Chưa enable Vercel Analytics/Sentry/Uptime Kuma, chưa benchmark tải 200 đại biểu, chưa xác nhận backup ngoài hệ thống.
