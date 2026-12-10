@@ -179,9 +179,6 @@ function FullDelegatePassViewer({item,onClose}:{item:PortalDelegate;onClose:()=>
      <DelegatePass item={item} priority/>
     </div>
    </div>}
-  <p className="shrink-0 border-t border-[#d1e0ea] bg-white px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 text-center text-[11px] leading-5 text-[#627d93]">
-   {readable?"Cuộn dọc để đọc thông tin và quét barcode rõ hơn.":"Toàn bộ thẻ đã được thu vừa màn hình. Bấm Xem rõ để phóng to."}
-  </p>
  </div>;
 }
 

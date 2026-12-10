@@ -41,6 +41,9 @@ test("Mobile viewer measures actual content and supports fit/read, orientation, 
  assert.match(card,/onClose/);
  assert.match(card,/Escape/);
  assert.match(card,/overflow-y-auto overscroll-contain/);
+ assert.doesNotMatch(card,/Toàn bộ thẻ đã được thu vừa màn hình\. Bấm Xem rõ để phóng to\./);
+ assert.doesNotMatch(card,/Cuộn dọc để đọc thông tin và quét barcode rõ hơn\./);
+ assert.doesNotMatch(card,/shrink-0 border-t border-\[#d1e0ea\] bg-white px-4 pb-/);
  assert.match(card,/className="delegate-pass premium-delegate-id/);
  assert.match(card,/min-w-0 max-w-\[386px\]/);
  assert.match(card,/DelegateBarcode/);
