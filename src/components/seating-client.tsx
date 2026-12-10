@@ -206,8 +206,12 @@ export function SeatingClient({congressId,canManage}:Props){
   const boardWidth=Math.max(940,...seats.map(s=>s.x+105));
   const boardHeight=Math.max(500,...seats.map(s=>s.y+95));
   const occupiedPresent=activeAssignments.filter(a=>checkedIn.has(a.delegate_id)).length;
-  const filteredDelegates=(data?.delegates||[]).filter(d=>
-    d.is_active&&(!selectedSeat||((selectedSeat.seatType==="guest")===(d.delegate_type==="guest")))&&
+  // Only show people without a seat in this layout. Other layouts are independent.
+  const unassignedCandidates=(data?.delegates||[]).filter(d=>
+    d.is_active&&!occupiedByDelegate.has(d.id)&&
+    (!selectedSeat||((selectedSeat.seatType==="guest")===(d.delegate_type==="guest")))
+  );
+  const filteredDelegates=unassignedCandidates.filter(d=>
     cleanSearch(d.code+" "+d.full_name+" "+d.unit).includes(cleanSearch(delegateQuery))
   ).slice(0,60);
   function ensureCanChange(){
@@ -517,8 +521,9 @@ export function SeatingClient({congressId,canManage}:Props){
          setAssignmentFeedback({kind:"error",message:"Loại ghế không phù hợp: ghế khách mời chỉ dành cho khách mời."});return;
        }
      }
-     const previous=personId?occupiedByDelegate.get(personId):undefined;
-     if(previous&&previous!==selectedSeat.id&&!window.confirm("Đại biểu đang có chỗ ngồi khác. Chuyển sang "+selectedSeat.code+"?"))return;
+     if(personId&&occupiedByDelegate.has(personId)){
+       setAssignmentFeedback({kind:"error",message:"Đại biểu đã có ghế trong sơ đồ này. Hãy bỏ phân công ghế cũ trước khi chọn lại."});return;
+     }
      const occupant=assignments.get(selectedSeat.id);
      if(occupant&&personId&&occupant!==personId&&!window.confirm("Ghế đang có người. Thay thế phân công hiện tại?"))return;
      await applyAssignments([{seatId:selectedSeat.id,delegateId:personId}]);
@@ -1070,18 +1075,20 @@ export function SeatingClient({congressId,canManage}:Props){
                       <input className="field pl-10" placeholder="Tên, mã hoặc đơn vị..." value={delegateQuery}
                         onChange={e=>setDelegateQuery(e.target.value)}/></div>
                   </label>
-                  <div className="mt-3 max-h-52 space-y-1 overflow-auto rounded-xl border border-[#e0ecf1] p-1">
+                  <p className="mt-2 text-xs text-[#527586]" aria-live="polite">
+                    Còn <strong>{unassignedCandidates.length}</strong> {selectedSeat.seatType==="guest"?"khách mời":"đại biểu"} chưa có ghế trong sơ đồ này. Người đã phân công sẽ không xuất hiện trong danh sách.
+                  </p>
+                  <div className="mt-3 min-h-52 max-h-52 space-y-1 overflow-auto rounded-xl border border-[#e0ecf1] p-1">
                     {!filteredDelegates.length&&<div className="p-3">
-                      <p className="helper">Không tìm thấy người phù hợp với loại ghế.</p>
-                      <Link href={"/congresses/"+congressId+"/delegates"}
+                      <p className="helper">{unassignedCandidates.length?"Không tìm thấy người chưa có ghế theo từ khóa.":"Không còn người chưa được phân ghế phù hợp với loại ghế này."}</p>
+                      {!unassignedCandidates.length&&<Link href={"/congresses/"+congressId+"/delegates"}
                         className="mt-2 inline-flex text-xs font-bold text-[#0876aa] hover:underline">
                         Mở danh sách đại biểu để bổ sung hồ sơ
-                      </Link>
+                      </Link>}
                     </div>}
                     {filteredDelegates.map(d=><button key={d.id} type="button" disabled={working} onClick={()=>void assignOne(d.id)}
-                      className={"flex w-full items-start justify-between gap-2 rounded-lg p-2.5 text-left text-sm hover:bg-[#eaf6f4] "+(selectedDelegate?.id===d.id?"bg-[#e2f6f1]":"")}>
+                      className="flex w-full items-start justify-between gap-2 rounded-lg p-2.5 text-left text-sm hover:bg-[#eaf6f4]">
                       <span className="min-w-0"><strong className="block truncate">{d.full_name}</strong><span className="block truncate text-xs text-[#6d8797]">{d.code} · {d.unit}</span></span>
-                      {occupiedByDelegate.has(d.id)&&<span className="shrink-0 rounded bg-[#e7f0f6] px-2 py-1 text-[10px] font-bold text-[#2c6d88]">Đã có ghế</span>}
                     </button>)}
                   </div>
                   {selectedDelegate&&<button type="button" className="btn btn-danger mt-3 w-full" disabled={working} onClick={()=>void assignOne(null)}>
