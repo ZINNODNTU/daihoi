@@ -106,7 +106,7 @@ export function useAttendanceLive(congressId:string,sessionId:string){
      if(row.checked_in_at>cursor)cursor=row.checked_in_at;
     }
     cursor=cursor||next.refreshedAt;
-    setFeatured(next.checkins[0]||null);
+    setFeatured(null); // Initial snapshot must not announce an old check-in as a new arrival.
     preload(next.checkins.slice(0,2));
     setData(next);
    }else{

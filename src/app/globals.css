@@ -817,20 +817,19 @@
 .projection-operations{display:grid;grid-template-columns:minmax(0,1fr);}
 /* A container query follows actual projector space, including the sidebar and fullscreen. */
 @container (min-width:900px){
- .projection-operations{grid-template-columns:minmax(320px,.72fr) minmax(0,1.28fr);}
+ .projection-operations{grid-template-columns:minmax(360px,.85fr) minmax(0,1.15fr);}
  .projection-welcome--compact .projection-arrival{
-  display:grid;grid-template-columns:clamp(90px,9.2cqw,116px) minmax(0,1fr);
+  display:grid;grid-template-columns:clamp(126px,12.6cqw,180px) minmax(0,1fr);
   gap:clamp(12px,1.3cqw,22px);min-height:0;
   padding:clamp(14px,1.4cqw,20px);
  }
- .projection-welcome--compact .projection-portrait{width:clamp(90px,9.2cqw,116px);}
- .projection-welcome--compact .projection-delegate-name{font-size:clamp(22px,2.25cqw,36px);}
- .projection-qr-clickable{width:clamp(190px,20.8cqw,275px);}
+ .projection-welcome--compact .projection-portrait{width:clamp(126px,12.6cqw,180px);}
+ .projection-welcome--compact .projection-delegate-name{font-size:clamp(27px,2.7cqw,44px);}
 }
 @container (min-width:1350px){
- .projection-operations{grid-template-columns:minmax(470px,.72fr) minmax(0,1.28fr);}
- .projection-welcome--compact .projection-arrival{grid-template-columns:130px minmax(0,1fr);}
- .projection-welcome--compact .projection-portrait{width:130px;}
+ .projection-operations{grid-template-columns:minmax(520px,.85fr) minmax(0,1.15fr);}
+ .projection-welcome--compact .projection-arrival{grid-template-columns:186px minmax(0,1fr);}
+ .projection-welcome--compact .projection-portrait{width:186px;}
 }
 
 /* Keep horizontal card swipes independent of document scroll/scroll anchoring. */
@@ -870,9 +869,9 @@
  overflow:hidden;
 }
 .projection-stage:fullscreen .projection-operations {min-height:0;overflow:hidden;}
-.projection-stage:fullscreen [data-projection-column="welcome-and-qr"] {
+.projection-stage:fullscreen [data-projection-column="welcome-only"] {
  min-height:0;overflow-y:auto;overscroll-behavior:contain;
- scrollbar-width:thin;gap:10px;
+ scrollbar-width:thin;gap:14px;
 }
 .projection-stage:fullscreen [data-projection-section="seat-map"] {
  min-height:0;overflow:hidden;display:flex;flex-direction:column;
@@ -882,27 +881,21 @@
  min-height:0;overflow:auto;
 }
 .projection-stage:fullscreen .projection-welcome--compact .projection-arrival {
- min-height:0;gap:12px;padding:12px 14px;
+ min-height:0;gap:18px;padding:22px;grid-template-columns:clamp(140px,20vh,205px) minmax(0,1fr);
 }
 .projection-stage:fullscreen .projection-welcome--compact .projection-portrait {
- width:clamp(78px,11vh,110px);
+ width:clamp(140px,20vh,205px);
 }
 .projection-stage:fullscreen .projection-welcome--compact .projection-delegate-name {
- font-size:clamp(20px,2.1cqw,32px);
+ font-size:clamp(28px,2.7cqw,44px);
 }
 .projection-stage:fullscreen [data-projection-section="session-qr"] > div {
  padding:12px;
-}
-.projection-stage:fullscreen .projection-qr-clickable {
- width:clamp(158px,22vh,238px)!important;
 }
 .projection-stage:fullscreen [data-projection-section="arrival-queue"] {flex-shrink:0;}
 @container (max-width:899px) {
  .projection-operations {grid-template-columns:minmax(0,1fr);}
  .projection-qr-clickable {width:clamp(174px,50cqw,255px);}
-}
-@media (max-height:700px) {
- .projection-stage:fullscreen .projection-qr-clickable {width:clamp(142px,21vh,182px)!important;}
 }
 
 /* Daylight projection: high legibility on bright projectors. */
@@ -913,17 +906,41 @@
 }
 .projection-stage--daylight .projection-portrait img{object-fit:cover;}
 .projection-stage--daylight:fullscreen{background:#f2f8fc;}
-.projection-stage--daylight:fullscreen .projection-qr-note{display:none;}
-.projection-stage--daylight:fullscreen [data-projection-section="arrival-queue"][data-has-waiting="false"]{display:none;}
-.projection-stage--daylight:fullscreen [data-projection-section="session-qr"] > div{
- box-shadow:0 5px 20px rgba(35,87,114,.055);
-}
-@media (max-height:820px){
- .projection-stage--daylight:fullscreen .projection-qr-actions{display:none;}
-}
 @media (prefers-contrast:more){
  .projection-stage--daylight .projection-delegate-name{color:#092c43;}
  .projection-stage--daylight .projection-seating-map{border-color:#91b2c5;}
+}
+
+/* With QR removed, give the latest delegate the full projector welcome panel. */
+@container (min-width:900px){
+ .projection-stage--daylight [data-projection-column="welcome-only"] > [data-projection-section="latest-delegate"]{
+  flex:1;display:flex;min-height:0;
+ }
+ .projection-stage--daylight [data-projection-column="welcome-only"] .projection-welcome{
+  flex:1;display:flex;flex-direction:column;
+ }
+ .projection-stage--daylight [data-projection-column="welcome-only"] .projection-arrival{
+  flex:1;align-content:center;
+ }
+}
+@media (min-width:640px){
+ .desk-welcome--compact .desk-welcome-arrival{
+  grid-template-columns:minmax(104px,126px) minmax(0,1fr);
+  gap:14px;padding:16px;
+ }
+ .desk-welcome--compact h2{font-size:clamp(21px,2.2vw,31px);}
+}
+.desk-welcome:fullscreen{background:#f8fcfe;}
+.desk-welcome:fullscreen .desk-welcome-arrival{
+ grid-template-columns:minmax(170px,290px) minmax(0,1fr);
+}
+@media (max-width:700px){
+ .desk-welcome:fullscreen .desk-welcome-arrival{
+  grid-template-columns:minmax(0,1fr);overflow-y:auto;
+ }
+ .desk-welcome:fullscreen .desk-welcome-arrival>div:first-child{
+  width:clamp(130px,32vw,190px);
+ }
 }
 
 /* Phone auditorium viewer: CSS fallback works even on iOS, which may reject orientation.lock. */

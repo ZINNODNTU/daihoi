@@ -16,7 +16,8 @@ test("Realtime events have deduped FIFO display and incremental fallback",()=>{
  assert.match(api,/q\.get\("mode"\)==="updates"/);
  assert.match(api,/\.gte\("checked_in_at"/);
  assert.match(api,/await hasCongressAbility\(supabase,user\.id,congressId,\"attendance\.read\"\)/);
- assert.match(screen,/ProjectionArrivalQueue data=\{liveData\} waiting=\{waiting\}/);
+ assert.match(screen,/ProjectionWelcome data=\{liveData\} congressName=\{congressName\} compact featured=\{featured\}/);
+  assert.doesNotMatch(screen,/ProjectionArrivalQueue/); // Only the latest greeting is projected.
  assert.match(migration,/ALTER PUBLICATION supabase_realtime ADD TABLE public\.checkins/);
 });
 test("Delegate document listing does not load seats or checkin history",()=>{

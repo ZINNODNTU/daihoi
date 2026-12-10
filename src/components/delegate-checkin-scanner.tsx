@@ -54,7 +54,7 @@ export function DelegateCheckinScanner({kind="doan"}:{kind?:CongressKind}){
  }
  function receive(value:string){
   const code=parseSessionCheckinCode(value);
-  if(!code){setError("Đây không phải mã QR điểm danh của phiên. Hãy quét QR do Ban Tổ chức chiếu tại hội trường.");return;}
+  if(!code){setError("Đây không phải mã QR điểm danh của phiên. Hãy quét QR của phiên do Ban Tổ chức cung cấp tại bàn điểm danh.");return;}
   void checkin(code);
  }
  async function scanCapturedPhoto(event:ChangeEvent<HTMLInputElement>){

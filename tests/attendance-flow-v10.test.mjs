@@ -69,12 +69,12 @@ test("Bảng điểm danh chỉ tính đại biểu đang hoạt động và tr�
   ]
  };
  const summary=computeLiveSummary(mock);
- assert.equal(summary.total,3);
- assert.equal(summary.present,2);
+ assert.equal(summary.total,2);
+ assert.equal(summary.present,1);
  assert.equal(summary.absent,1);
- assert.equal(summary.percentage,67);
+ assert.equal(summary.percentage,50);
  assert.equal(summary.qr,1);
- assert.equal(summary.manual,1);
+ assert.equal(summary.manual,0);
  assert.deepEqual(summary.seats,{present:2,absent:1,unassigned:1,blocked:1});
  assert.equal(classifySeat(mock.seats[3],undefined,new Set(["A"])),"unassigned");
  assert.equal(classifySeat(mock.seats[4],"A",new Set(["A"])),"blocked");
@@ -117,10 +117,12 @@ test("Điểm danh chia ba luồng, mã QR hiển thị thật, và login trở 
  assert.match(sessions,/Điều khiển điểm danh/);
  assert.match(sessions,/Màn hình điểm danh/);
  assert.match(sessions,/Quét tại bàn BTC/);
- assert.match(screen,/QRCodeSVG ref=\{qrSvg\} value=\{ticket.url\}/);
+ const qrDesk=file("../src/components/session-entry-qr-panel.tsx");
+  assert.match(qrDesk,/QRCodeSVG ref=\{svg\} value=\{ticket.url\}/);
  assert.match(screen,/Chiếu toàn màn hình/);
  assert.match(screen,/requestFullscreen/);
-  assert.match(screen,/downloadQr/);
+  assert.match(qrDesk,/download\("png"\)/);
+   assert.match(qrDesk,/download\("svg"\)/);
   assert.match(screen,/ProjectionSeatingMap/);
   assert.doesNotMatch(screen,/setInterval\(\(\)=>void loadTicket/);
  assert.match(login,/safeNext=next/);

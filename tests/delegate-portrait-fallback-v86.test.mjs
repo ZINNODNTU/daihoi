@@ -67,7 +67,8 @@ test("check-in projector and welcome queue receive and render the proper logo",(
  const desk=read("src/components/attendance-client.tsx");
  const recent=read("src/components/recent-checkin-card.tsx");
  assert.match(screen,/ProjectionWelcome data=\{liveData\} congressName=\{congressName\} compact featured=\{featured\} congressKind=\{congressKind\}/);
- assert.match(screen,/ProjectionArrivalQueue data=\{liveData\} waiting=\{waiting\} congressKind=\{congressKind\}/);
+ assert.match(desk,/<AttendanceDeskWelcome key=\{sessionId\}/);
+  assert.match(read("src/components/attendance-desk-welcome.tsx"),/photoPath=\{person.photo_path\}/);
  assert.match(projection,/photoPath=\{person.photo_path\} kind=\{congressKind\}/);
  assert.match(deskPage,/congressKind=\{congress.data\?\.kind==="hoi_sinh_vien"/);
  assert.match(desk,/congressKind=\{congressKind\}/);

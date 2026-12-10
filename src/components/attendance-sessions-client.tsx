@@ -83,7 +83,7 @@
     const session=body.session as AttendanceSession;
     setSessions(previous=>[session,...previous.filter(s=>s.id!==session.id)]);
     setSelectedSessionId(session.id);
-    setMode(null);setNotice("Đã lưu cấu hình phiên. QR của phiên, đại biểu vừa đến và sơ đồ ghế hiển thị cùng nhau trong Màn hình điểm danh.");
+    setMode(null);setNotice("Đã lưu cấu hình phiên. QR phiên và mục chào mừng đại biểu vừa quét nằm tại bàn BTC; màn hình hội trường hiển thị đại biểu vừa đến cùng sơ đồ ghế.");
    }catch(e){setError(e instanceof Error?e.message:"Lưu phiên thất bại.");}
    finally{setBusy(false);}
   }
@@ -168,7 +168,7 @@
    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#e6edf0] bg-[#fbfdfd] px-5 py-3 text-[11px] leading-5 text-[#678495] sm:px-6">
     <span className="inline-flex items-center gap-1.5"><ShieldCheck size={15} className="text-[#13876c]"/> Một mã QR cố định cho mỗi phiên</span>
     <span>·</span>
-    <span>QR, thẻ chào mừng và sơ đồ ghế đều nằm trên Màn hình điểm danh.</span>
+    <span>QR phiên nằm tại bàn BTC; màn hình điểm danh chỉ hiển thị đại biểu mới đến và sơ đồ ghế.</span>
    </div>
   </section>
   {notice&&<p role="status" className="rounded-xl border border-[#cbe8dd] bg-[#f0faf4] px-4 py-3 text-[13px] font-semibold text-[#16724d]">{notice}</p>}

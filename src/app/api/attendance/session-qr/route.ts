@@ -49,7 +49,7 @@ export async function GET(request:Request){
   if(error)return fail("Không thể lấy thông tin phiên.",500);
   if(!session)return fail("Không tìm thấy phiên điểm danh.",404);
   if(!isQrAllowed(session.qr_policy,"session"))
-   return fail("Phiên chỉ cho phép QR cá nhân. Hãy chọn 'Cả hai' hoặc 'QR theo phiên' để chiếu mã lên màn hình.",409);
+   return fail("Phiên chỉ cho phép QR cá nhân. Hãy chọn 'Cả hai' hoặc 'QR theo phiên' để hiển thị mã tại bàn BTC.",409);
   const {token}=createSessionEntryQr(congressId,sessionId);
   const url=qrOrigin(request)+"/checkin/s/"+sessionId+"?t="+encodeURIComponent(token);
   return NextResponse.json({

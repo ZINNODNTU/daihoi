@@ -13,15 +13,17 @@ import {
 import type {Delegate,AttendanceSession,Checkin} from "@/lib/types";
 import {currentSessionCheckins,type SeatPlacement} from "@/lib/attendance-seating";
 import {RecentCheckinCard} from "@/components/recent-checkin-card";
+import {SessionEntryQrPanel} from "@/components/session-entry-qr-panel";
+import {AttendanceDeskWelcome} from "@/components/attendance-desk-welcome";
 import type {CongressKind} from "@/components/brand-mark";
 import {startTrackedScanner,trackedBoxStyle} from "@/lib/fast-qr-camera";
 
 type Props={
  congressId:string;congressKind:CongressKind;delegates:Delegate[];sessions:AttendanceSession[];
  initialCheckins:Checkin[];seatByDelegate:Record<string,SeatPlacement>;
- canScan:boolean;canManage:boolean;hideManagement?:boolean;defaultSessionId?:string;
+ canScan:boolean;canManage:boolean;hideManagement?:boolean;defaultSessionId?:string;defaultTab?:Tab;
 };
-type Tab="qr"|"manual"|"history";
+type Tab="qr"|"manual"|"history"|"session-qr"|"welcome";
 type Fallback="manual"|"barcode";
 type Review={delegate:Delegate;method:Fallback};
 const barcodePattern=/^DB[0-9A-F]{20}$/;
@@ -38,13 +40,13 @@ function windowBody(start:string,end:string){
  return {startsAt,endsAt};
 }
 export function AttendanceClient({congressId,congressKind,delegates,sessions:initialSessions,initialCheckins,seatByDelegate,
- canScan,canManage,hideManagement=false,defaultSessionId=""}:Props){
+ canScan,canManage,hideManagement=false,defaultSessionId="",defaultTab="qr"}:Props){
  const [sessions,setSessions]=useState(initialSessions);
  const [sessionId,setSessionId]=useState(
  initialSessions.find(s=>s.id===defaultSessionId)?.id||initialSessions[0]?.id||""
 );
  const [checkins,setCheckins]=useState(initialCheckins);
- const [tab,setTab]=useState<Tab>(canScan?"qr":"history");
+ const [tab,setTab]=useState<Tab>(canScan?defaultTab:"history");
  const [camera,setCamera]=useState(false);
  const [tracked,setTracked]=useState<ReturnType<typeof trackedBoxStyle>|null>(null);
  const [cameraDevices,setCameraDevices]=useState<{deviceId:string;label:string}[]>([]);
@@ -55,6 +57,7 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
  const [review,setReview]=useState<Review|null>(null);
  const [note,setNote]=useState("");
  const [flash,setFlash]=useState<{type:"success"|"error";text:string}|null>(null);
+  const [lastScanned,setLastScanned]=useState<Checkin|null>(null);
  const [editor,setEditor]=useState<"create"|"edit"|null>(null);
  const [sessionError,setSessionError]=useState("");
  const [sessionName,setSessionName]=useState("");
@@ -73,12 +76,16 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
  const filtered=useMemo(()=>currentSessionCheckins(checkins,sessionId),[checkins,sessionId]);
  const checkedIds=useMemo(()=>new Set(filtered.map(c=>c.delegate_id)),[filtered]);
  const eligible=useMemo(()=>delegates.filter(d=>d.is_active),[delegates]);
- const activeIds=useMemo(()=>new Set(eligible.map(d=>d.id)),[eligible]);
- const checkinsActive=filtered.filter(c=>activeIds.has(c.delegate_id));
+  const officials=useMemo(()=>eligible.filter(d=>d.delegate_type==="official"),[eligible]);
+ // KPI scope is official delegates only; non-officials remain visible in the full attendance log.
+ const officialIds=useMemo(()=>new Set(officials.map(d=>d.id)),[officials]);
+  const checkinsActive=filtered.filter(c=>officialIds.has(c.delegate_id));
+  const nonOfficialIds=useMemo(()=>new Set(eligible.filter(d=>d.delegate_type!=="official").map(d=>d.id)),[eligible]);
+  const guestsPresent=filtered.filter(c=>nonOfficialIds.has(c.delegate_id));
  const lookup=useMemo(()=>new Map(delegates.map(d=>[d.id,d])),[delegates]);
  const barcodeLookup=useMemo(()=>new Map(eligible.map(d=>[d.barcode_code?.toUpperCase(),d])),[eligible]);
  const stats={
-  total:eligible.length,checked:checkinsActive.length,
+  total:officials.length,checked:checkinsActive.length,guestsPresent:guestsPresent.length,
   qr:checkinsActive.filter(c=>c.method==="qr").length,
   manual:checkinsActive.filter(c=>c.method==="manual").length,
   barcode:checkinsActive.filter(c=>c.method==="barcode").length
@@ -171,6 +178,7 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
      note:method==="qr"?null:note
     };
     setCheckins(previous=>[inserted,...previous.filter(item=>item.id!==inserted.id)]);
+     setLastScanned(inserted); // Only a confirmed new scan, never stale history.
     setReview(null);setBarcodeInput("");
    await reload();
   }catch(e){
@@ -287,8 +295,8 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
    <div className="flex flex-wrap gap-2">
     {hideManagement&&<>
      <Link href={"/congresses/"+congressId+"/attendance"} className="btn btn-secondary !text-xs"><ArrowLeft size={15}/>Phiên</Link>
-     <Link href={"/congresses/"+congressId+"/attendance/live?sessionId="+sessionId} className="btn btn-secondary !text-xs"><QrCode size={15}/>Màn hình điểm danh</Link>
-     <Link href={"/congresses/"+congressId+"/attendance/live?sessionId="+sessionId} className="btn btn-secondary !text-xs"><Monitor size={15}/>Sơ đồ trực tiếp</Link>
+     <Link href={"/congresses/"+congressId+"/attendance/live?sessionId="+sessionId} className="btn btn-secondary !text-xs"><Monitor size={15}/>Màn hình điểm danh</Link>
+
     </>}
     <button type="button" onClick={()=>void reload()} className="btn btn-secondary mobile-full-btn sm:w-auto"><RefreshCw size={17}/>Làm mới</button>
    </div>
@@ -297,7 +305,7 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
    <div className="flex flex-wrap items-end gap-4">
     <label className="w-full min-w-0 flex-1 sm:min-w-[235px]"><span className="label">Phiên Đại hội</span>
      <select className="field" value={sessionId} onChange={e=>{
-      stopCamera();setSessionId(e.target.value);setFlash(null);
+      stopCamera();setSessionId(e.target.value);setFlash(null);setLastScanned(null);
      }}>
       {!sessions.length&&<option value="">Chưa có phiên</option>}
       {sessions.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
@@ -344,7 +352,7 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
    </div>}
   </div>
   <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5 mb-6">
-   {[[stats.total,"Đại biểu/khách mời",Users],[stats.checked,"Đã điểm danh",CheckCheck],
+   {[[stats.total,"Đại biểu chính thức",Users],[stats.checked,"Chính thức đã đến",CheckCheck],
      [stats.qr,"Bằng QR",Camera],[stats.barcode,"Barcode dự phòng",ScanBarcode],
      [stats.manual,"Thủ công",ClipboardCheck]].map(([count,label,Icon])=>{
      const I=Icon as typeof Users;
@@ -362,12 +370,12 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
     <div className="h-3 bg-gradient-to-r from-[#1888b7] to-[#21ba9c] rounded-full"
       style={{width:`${stats.total?Math.min(stats.checked/stats.total*100,100):0}%`}}/>
    </div>
-   <p className="helper mt-3">Số liệu chỉ phản ánh check-in, không tự xác nhận tư cách hoặc quyền biểu quyết.</p>
+   <p className="helper mt-3">Chỉ đại biểu chính thức được tính vào tổng số, số đã đến và tỷ lệ. Khách mời/dự khuyết điểm danh riêng, không tính vào tỷ lệ. Đã có {stats.guestsPresent} lượt khách mời/dự khuyết.</p>
   </div>
   {flash&&<p role={flash.type==="error"?"alert":"status"} className={`rounded-xl p-4 mb-6 font-semibold text-sm ${flash.type==="success"?"bg-[#ddf8ed] text-[#117d54]":"bg-red-50 text-red-700"}`}>{flash.text}</p>}
 
-   <div className={"grid min-w-0 gap-5 "+(tab==="history"?"":"xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] xl:items-start")}>
-    <div className="order-2 min-w-0 xl:order-1">
+   <div className={"grid min-w-0 gap-5 "+(tab==="qr"||tab==="manual"?"xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)] xl:items-start":"")}>
+    <div className="order-1 min-w-0">
      <div className="card overflow-hidden">
    <div className="grid grid-cols-2 gap-2 border-b border-[#e8f0f5] p-3 sm:flex sm:flex-wrap sm:p-4">
     {canScan&&<>
@@ -376,10 +384,25 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
      <button aria-pressed={tab==="manual"} className={`btn min-w-0 whitespace-normal ${tab==="manual"?"btn-primary":"btn-secondary"}`} onClick={()=>{stopCamera();setTab("manual");}}>
       <ClipboardCheck size={17}/>Điểm danh dự phòng</button>
     </>}
-    <button aria-pressed={tab==="history"} className={`btn col-span-2 min-w-0 whitespace-normal sm:col-span-1 ${tab==="history"?"btn-primary":"btn-secondary"}`} onClick={()=>{stopCamera();setTab("history");}}>
-     <History size={17}/>Lịch sử</button>
+    {hideManagement&&canScan&&<>
+      <button aria-pressed={tab==="session-qr"} className={`btn min-w-0 whitespace-normal ${tab==="session-qr"?"btn-primary":"btn-secondary"}`}
+       onClick={()=>{stopCamera();setTab("session-qr");}}><QrCode size={17}/> Mã QR phiên</button>
+      <button aria-pressed={tab==="welcome"} className={`btn min-w-0 whitespace-normal ${tab==="welcome"?"btn-primary":"btn-secondary"}`}
+       onClick={()=>{stopCamera();setTab("welcome");}}><CheckCheck size={17}/> Chào mừng vừa quét</button>
+     </>}
+     <button aria-pressed={tab==="history"} className={`btn min-w-0 whitespace-normal ${tab==="history"?"btn-primary":"btn-secondary"}`} onClick={()=>{stopCamera();setTab("history");}}>
+      <History size={17}/>Lịch sử</button>
    </div>
-   {tab==="qr"&&canScan&&<div className="p-4 text-center sm:p-6">
+   {tab==="session-qr"&&canScan&&hideManagement&&<div className="p-3 sm:p-5">
+     <SessionEntryQrPanel congressId={congressId} session={session||null}/>
+    </div>}
+    {tab==="welcome"&&canScan&&hideManagement&&<div className="p-3 sm:p-5">
+     <AttendanceDeskWelcome key={sessionId} latest={lastScanned}
+      person={lastScanned?lookup.get(lastScanned.delegate_id)||null:null}
+      seat={lastScanned?seatByDelegate[lastScanned.delegate_id]||null:null}
+      congressKind={congressKind} sessionName={session?.name||""}/>
+    </div>}
+    {tab==="qr"&&canScan&&<div className="p-4 text-center sm:p-6">
     <div className="max-w-xl mx-auto">
      <div className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-[#dbe8ec] bg-[#f5fafb] p-3 text-left">
       <div className="min-w-0 flex-1">
@@ -466,10 +489,14 @@ export function AttendanceClient({congressId,congressKind,delegates,sessions:ini
 
      </div>
     </div>
-    <div className="order-1 min-w-0 xl:order-2 xl:sticky xl:top-[105px]">
-     <RecentCheckinCard latest={filtered[0]||null} recent={filtered.slice(0,4)}
-      delegates={lookup} seats={seatByDelegate} now={clock} congressKind={congressKind}/>
-    </div>
+    {(tab==="qr"||tab==="manual")&&<div className="order-2 min-w-0 xl:sticky xl:top-[105px]">
+      {hideManagement?<AttendanceDeskWelcome key={sessionId} compact latest={lastScanned}
+        person={lastScanned?lookup.get(lastScanned.delegate_id)||null:null}
+        seat={lastScanned?seatByDelegate[lastScanned.delegate_id]||null:null}
+        congressKind={congressKind} sessionName={session?.name||""}/>:
+       <RecentCheckinCard latest={filtered[0]||null} recent={filtered.slice(0,4)}
+        delegates={lookup} seats={seatByDelegate} now={clock} congressKind={congressKind}/>}
+     </div>}
    </div>
    {review&&<div role="presentation" className="modal-overlay fixed inset-0 z-50 bg-[#0d2945]/60 flex items-center justify-center p-4"
    ><button type="button" tabIndex={-1} aria-label="Đóng hộp thoại xác nhận" className="absolute inset-0" onClick={()=>setReview(null)}/><div role="dialog" aria-modal="true" aria-label="Xác nhận điểm danh dự phòng" className="card mobile-sheet relative z-10 max-w-lg w-full p-5 sm:p-7">

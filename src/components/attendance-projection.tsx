@@ -21,7 +21,7 @@ import type {CongressKind} from "@/components/brand-mark";
 export function ProjectionWelcome({data,congressName,compact=false,featured,congressKind="doan"}:{
  data:LiveDashboardData|null;congressName:string;compact?:boolean;featured?:LiveCheckin|null;congressKind?:CongressKind
 }){
- const latest=featured||data?.checkins[0];
+ const latest=featured||null; // Never greet a historical visitor when a projector first opens.
  const person=latest?data?.delegates.find(x=>x.id===latest.delegate_id):null;
  const seat=person?data?.seats.find(s=>data.assignments.some(a=>a.seat_id===s.id&&a.delegate_id===person.id)):null;
  const projectedNumbers=projectAttendanceSeats(data?.layout,data?.seats||[]).seatNumbers;
@@ -147,7 +147,7 @@ export function ProjectionSeatingMap({data,congressId,compact=false,featuredDele
     </div>
     <div className="flex flex-wrap items-center gap-3">
      <span className="rounded-full border border-[#c6eadb] bg-[#ebfaf2] px-3 py-1.5 text-[12px] font-extrabold text-[#0e8463]">
-      {summary?.present||0} / {summary?.total||0} đại biểu có mặt
+      {summary?.present||0} / {summary?.total||0} đại biểu chính thức
      </span>
      <span className="rounded-full border border-[#cde4f1] bg-[#eaf5fb] px-3 py-1.5 text-[12px] font-extrabold text-[#2277a2]">{summary?.percentage||0}%</span>
     </div>

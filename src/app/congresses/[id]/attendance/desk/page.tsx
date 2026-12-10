@@ -7,10 +7,12 @@ import type {Delegate,AttendanceSession,Checkin} from "@/lib/types";
 
 export const dynamic="force-dynamic";
 export default async function AttendanceDeskPage({params,searchParams}:{
- params:Promise<{id:string}>;searchParams:Promise<{sessionId?:string}>;
+ params:Promise<{id:string}>;searchParams:Promise<{sessionId?:string;tab?:string}>;
 }){
  const {id}=await params;
- const selectedSessionId=(await searchParams).sessionId||"";
+ const query=await searchParams;
+  const selectedSessionId=query.sessionId||"";
+  const initialTab=query.tab==="session-qr"?"session-qr":query.tab==="welcome"?"welcome":"qr";
  const {supabase,user}=await getAuth();
  if(!user||!(await hasCongressAbility(supabase,user.id,id,"attendance.scan")))notFound();
  const [delegates,sessions,checkins,congress]=await Promise.all([
@@ -54,5 +56,5 @@ export default async function AttendanceDeskPage({params,searchParams}:{
   sessions={(sessions.data||[]) as AttendanceSession[]}
   initialCheckins={(checkins.data||[]) as Checkin[]}
   seatByDelegate={seatByDelegate} canScan={canScan} canManage={canManage}
-  hideManagement defaultSessionId={selectedSessionId}/>;
+  hideManagement defaultSessionId={selectedSessionId} defaultTab={initialTab}/>;
 }

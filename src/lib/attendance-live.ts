@@ -27,11 +27,14 @@ export function classifySeat(
   checked.has(assignedDelegateId)?"present":"absent";
 }
 export function computeLiveSummary(data:LiveDashboardData){
- const eligible=new Set(data.delegates.filter(d=>d.is_active).map(d=>d.id));
+ const eligible=new Set(data.delegates.filter(d=>d.is_active&&d.delegate_type==="official").map(d=>d.id));
  const checked=new Set(data.checkins.filter(c=>eligible.has(c.delegate_id)).map(c=>c.delegate_id));
+  // Seating is physical: a checked-in guest/alternate still occupies a chair.
+  const allActive=new Set(data.delegates.filter(d=>d.is_active).map(d=>d.id));
+  const allChecked=new Set(data.checkins.filter(c=>allActive.has(c.delegate_id)).map(c=>c.delegate_id));
  const assigned=new Map(data.assignments.map(a=>[a.seat_id,a.delegate_id]));
  const stateCounts={present:0,absent:0,unassigned:0,blocked:0};
- for(const seat of data.seats)stateCounts[classifySeat(seat,assigned.get(seat.id),checked)]++;
+ for(const seat of data.seats)stateCounts[classifySeat(seat,assigned.get(seat.id),allChecked)]++;
  const total=eligible.size,present=checked.size;
  return {total,present,absent:Math.max(0,total-present),
   percentage:total?Math.round(present/total*100):0,
