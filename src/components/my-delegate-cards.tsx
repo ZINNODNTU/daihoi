@@ -30,7 +30,7 @@ export function DelegatePass({item,priority}:{item:PortalDelegate;priority:boole
 
  return <article aria-label={"Thẻ định danh của "+item.fullName}
   data-congress-kind={item.kind}
-  className="delegate-pass premium-delegate-id relative isolate mx-auto w-full min-w-0 max-w-[386px] overflow-hidden rounded-[24px] border border-[#e2d9d0] bg-[#fffdfa] text-[#243e53] shadow-[0_24px_56px_rgba(26,62,89,.13),0_3px_10px_rgba(26,62,89,.055)]">
+  className="delegate-pass premium-delegate-id @container relative isolate mx-auto w-full min-w-0 max-w-[386px] overflow-hidden rounded-[24px] border border-[#e2d9d0] bg-[#fffdfa] text-[#243e53] shadow-[0_24px_56px_rgba(26,62,89,.13),0_3px_10px_rgba(26,62,89,.055)]">
   <div aria-hidden="true" className={"absolute inset-x-0 top-0 z-10 h-[7px] "+theme.stripe}/>
   <span aria-hidden="true" className="premium-id-watermark">ĐẠI HỘI</span>
   <header className={"relative overflow-hidden border-b px-5 pb-[51px] pt-8 sm:px-6 "+theme.header+" "+theme.border}>
@@ -93,7 +93,7 @@ export function DelegatePass({item,priority}:{item:PortalDelegate;priority:boole
     </div>:<p className="mt-2 rounded-xl bg-[#fff5e8] p-3 text-xs text-[#916a3b]">Chưa cấp mã vạch.</p>}
    </div>
    <div className={"mt-4 h-[3px] w-full rounded-full "+theme.stripe} aria-hidden="true"/>
-   <p className="mt-3 text-center text-[10px] font-semibold leading-5 tracking-[.04em] text-[#7c91a0]">
+   <p className="premium-id-nontransferable mt-3 w-full min-w-0 whitespace-nowrap text-center text-[clamp(6.5px,2.35cqw,9px)] font-semibold leading-5 tracking-[-.02em] text-[#7c91a0]">
     {item.delegateType==="guest"?"THẺ DÀNH RIÊNG CHO KHÁCH MỜI":"THẺ DÀNH RIÊNG CHO ĐẠI BIỂU"} · KHÔNG CHUYỂN NHƯỢNG
    </p>
   </div>
