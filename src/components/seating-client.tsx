@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 import {
   generateSection,parseSeatImport,validateImport,validateSeatDrafts,renumberGridSeats,projectSeatGrid,
-  seatGridCellIndex,seatGridPattern,seatGridSizeValid,setSeatGridCells,reconcileSeatAssignments,
+  seatGridCellIndex,seatGridPattern,seatGridSizeValid,setSeatGridCells,reconcileSeatAssignments,bulkUnassignmentChanges,
   type SeatDraft,type SeatAssignment,type SeatingDelegate,type SeatingLayout,
   type SeatingSession,type ImportEntry,type ImportIssue,type SeatGridPreset,type SeatType,type SeatGridSize
 } from "@/lib/seating";
 import {SeatGridCanvas} from "@/components/seat-grid-canvas";
+import {useSeatBulkSweep} from "@/components/use-seat-bulk-sweep";
 import {applySeatGridCommand,type SeatGridCommand} from "@/lib/seating-plan";
 
 type SeatingResponse={
@@ -68,7 +69,8 @@ export function SeatingClient({congressId,canManage}:Props){
   const [gridColumns,setGridColumns]=useState(20);
   const [seats,setSeats]=useState<SeatDraft[]>([]);
   const [dirty,setDirty]=useState(false);
-  const [mode,setMode]=useState<"assign"|"edit">("assign");
+  const [mode,setMode]=useState<"assign"|"edit"|"bulk">("assign");
+  const [bulkSelectedSeatIds,setBulkSelectedSeatIds]=useState<Set<string>>(()=>new Set());
   const [designSurface,setDesignSurface]=useState<"grid"|"free">("grid");
   const [selectedSeatId,setSelectedSeatId]=useState("");
   const [delegateQuery,setDelegateQuery]=useState("");
@@ -127,7 +129,7 @@ export function SeatingClient({congressId,canManage}:Props){
       const response=await fetch("/api/seating?"+params.toString(),{cache:"no-store"});
       const next=await response.json() as SeatingResponse & {error?:string};
       if(!response.ok)throw new Error(next.error||"Không tải được sơ đồ.");
-      setData(next);setLayoutId(next.layout?.id||"");
+      setData(next);setLayoutId(next.layout?.id||"");setBulkSelectedSeatIds(new Set());
       setTitle(next.layout?.title||"");setStageLabel(next.layout?.stage_label||"SÂN KHẤU");
       const storedSize={rows:next.layout?.grid_rows??10,columns:next.layout?.grid_columns??20};
       // Legacy layouts may have row F while stored metadata still says A–E.
@@ -202,6 +204,7 @@ export function SeatingClient({congressId,canManage}:Props){
   const selectedDelegate=selectedSeat?delegatesById.get(assignments.get(selectedSeat.id)||""):null;
   const assignedCount=activeAssignments.length;
   const assignedSeatIds=useMemo(()=>new Set(activeAssignments.map(a=>a.seat_id)),[activeAssignments]);
+  const bulkSelectedAssignments=useMemo(()=>activeAssignments.filter(a=>bulkSelectedSeatIds.has(a.seat_id)),[activeAssignments,bulkSelectedSeatIds]);
   const blockedCount=seats.filter(s=>s.blocked).length;
   const boardWidth=Math.max(940,...seats.map(s=>s.x+105));
   const boardHeight=Math.max(500,...seats.map(s=>s.y+95));
@@ -214,6 +217,34 @@ export function SeatingClient({congressId,canManage}:Props){
   const filteredDelegates=unassignedCandidates.filter(d=>
     cleanSearch(d.code+" "+d.full_name+" "+d.unit).includes(cleanSearch(delegateQuery))
   ).slice(0,60);
+  function bulkPaintSeat(seatId:string,selected:boolean){
+    if(!canManage||mode!=="bulk"||working||loading||dirty||assignmentInFlight.current||
+       !data?.layout||data.layout.id!==layoutId||!assignedSeatIds.has(seatId))return;
+    setBulkSelectedSeatIds(previous=>{
+      if(previous.has(seatId)===selected)return previous;
+      const next=new Set(previous);
+      if(selected)next.add(seatId);else next.delete(seatId);
+      return next;
+    });
+  }
+  const freeBulkSweep=useSeatBulkSweep(
+    canManage&&mode==="bulk"&&!working&&!loading&&!dirty&&Boolean(data?.layout)&&data?.layout?.id===layoutId,
+    assignedSeatIds,bulkSelectedSeatIds,bulkPaintSeat
+  );
+  function changeMode(next:"assign"|"edit"|"bulk"){
+    if(working||assignmentInFlight.current)return;
+    setMode(next);setSelectedSeatId("");setBulkSelectedSeatIds(new Set());setAssignmentFeedback(null);
+  }
+  async function clearBulkAssignments(){
+    if(mode!=="bulk"||!canManage||working||loading||dirty)return;
+    const changes=bulkUnassignmentChanges(activeAssignments,bulkSelectedSeatIds);
+    if(!changes.length)return;
+    const codes=changes.slice(0,6).map(item=>seats.find(seat=>seat.id===item.seatId)?.code||"").filter(Boolean);
+    const preview=codes.join(", ")+(changes.length>6?", ...":"");
+    if(!window.confirm("Bỏ phân công "+changes.length+" ghế đã chọn"+(preview?" ("+preview+")":"")+
+      "?\nCác đại biểu sẽ mất vị trí trong sơ đồ này; ghế và lịch sử điểm danh không bị xóa."))return;
+    if(await applyAssignments(changes,"merge"))setBulkSelectedSeatIds(new Set());
+  }
   function ensureCanChange(){
     if(!canManage)return false;
     if(dirty&&!window.confirm("Sơ đồ có thay đổi chưa lưu. Bỏ các thay đổi đó?"))return false;
@@ -221,7 +252,7 @@ export function SeatingClient({congressId,canManage}:Props){
   }
   function chooseLayout(id:string){
     if(working||!ensureCanChange())return;
-    setSelectedSeatId("");setNotice("");setImportEntries([]);
+    setSelectedSeatId("");setBulkSelectedSeatIds(new Set());setNotice("");setImportEntries([]);
     void load(id,sessionId);
   }
   function createNew(copy=false){
@@ -234,7 +265,7 @@ export function SeatingClient({congressId,canManage}:Props){
     const freshSeats=copy?seats.map(s=>({...s,id:crypto.randomUUID()})):[];
     seatsSnapshot.current=freshSeats;setSeats(freshSeats);resetHistory();
     setDesignSurface(copy?designSurface:"grid");
-    setDirty(true);setMode("edit");setSelectedSeatId("");setImportEntries([]);
+    setDirty(true);setMode("edit");setSelectedSeatId("");setBulkSelectedSeatIds(new Set());setImportEntries([]);
     setNotice(copy?"Đã sao chép phần bố trí; danh sách phân ghế không được sao chép. Hãy lưu sơ đồ mới.":"Tạo khu vực và các hàng ghế, sau đó nhấn Lưu sơ đồ.");
     setError("");
   }
@@ -556,7 +587,7 @@ export function SeatingClient({congressId,canManage}:Props){
       event.currentTarget.releasePointerCapture(event.pointerId);
   }
   function chooseSeat(id:string){
-    if(working||assignmentInFlight.current)return;
+    if(mode==="bulk"||working||assignmentInFlight.current)return;
     if(draggedClick.current===id){draggedClick.current="";return;}
     setSelectedSeatId(id);setDelegateQuery("");setAssignmentFeedback(null);
   }
@@ -893,8 +924,9 @@ export function SeatingClient({congressId,canManage}:Props){
             {data?.layout&&<span className="badge badge-gray">Phiên bản {data.layout.version}</span>}
           </div>
           {canManage&&<div className="flex gap-2" role="group" aria-label="Chế độ sơ đồ">
-            <button type="button" aria-pressed={mode==="assign"} onClick={()=>setMode("assign")} className={"btn "+(mode==="assign"?"btn-primary":"btn-secondary")}><MousePointer2 size={16}/> Phân ghế</button>
-            <button type="button" aria-pressed={mode==="edit"} onClick={()=>setMode("edit")} className={"btn "+(mode==="edit"?"btn-primary":"btn-secondary")}><Move size={16}/> Thiết kế</button>
+            <button type="button" aria-pressed={mode==="assign"} onClick={()=>changeMode("assign")} disabled={working} className={"btn "+(mode==="assign"?"btn-primary":"btn-secondary")}><MousePointer2 size={16}/> Phân ghế</button>
+            <button type="button" aria-pressed={mode==="edit"} onClick={()=>changeMode("edit")} disabled={working} className={"btn "+(mode==="edit"?"btn-primary":"btn-secondary")}><Move size={16}/> Thiết kế</button>
+            <button type="button" aria-pressed={mode==="bulk"} onClick={()=>changeMode("bulk")} disabled={working} className={"btn "+(mode==="bulk"?"btn-primary":"btn-secondary")}><Layers3 size={16}/> Quét chọn / Bỏ phân công hàng loạt</button>
           </div>}
         </div>
         {canManage&&<div className="flex w-full flex-wrap items-center gap-2 border-t border-[#edf1f5] pt-3">
@@ -915,11 +947,43 @@ export function SeatingClient({congressId,canManage}:Props){
         </div>}
       </section>
 
+      {canManage&&mode==="bulk"&&<section aria-label="Bỏ phân công ghế hàng loạt" className="rounded-2xl border border-[#f1d7c5] bg-[#fffaf7] p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-[#8c451e]"><Layers3 size={19}/> Quét chọn ghế cần bỏ phân công</h3>
+            <p className="mt-1 text-[12px] leading-6 text-[#885b44]">
+              Nhấn từng ghế đã có người, hoặc giữ chuột trái / vuốt bắt đầu từ ghế có người để chọn nhiều ghế. Quét lại ghế đã chọn để bỏ chọn. Trên điện thoại, kéo từ vùng trống để cuộn sơ đồ.
+              Ghế trống không được chọn; thao tác chỉ bỏ người ngồi, không xóa ghế.
+            </p>
+          </div>
+          <span role="status" aria-live="polite" className="shrink-0 rounded-xl border border-[#f2beaa] bg-white px-3 py-2 text-[13px] font-extrabold text-[#a43f2b]">
+            Đã chọn {bulkSelectedAssignments.length}/{assignedCount} ghế
+          </span>
+        </div>
+        {(dirty||!data?.layout||data.layout.id!==layoutId)&&<p role="alert" className="mt-3 rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">
+          Hãy lưu sơ đồ trước khi quét chọn và bỏ phân công hàng loạt.
+        </p>}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-secondary" disabled={working||dirty||!assignedCount||!data?.layout}
+            onClick={()=>setBulkSelectedSeatIds(new Set(activeAssignments.map(item=>item.seat_id)))}>
+            <Check size={16}/> Chọn tất cả đã phân
+          </button>
+          <button type="button" className="btn btn-secondary" disabled={working||!bulkSelectedSeatIds.size}
+            onClick={()=>setBulkSelectedSeatIds(new Set())}>
+            Bỏ chọn
+          </button>
+          <button type="button" className="btn btn-danger" disabled={working||dirty||!data?.layout||!bulkSelectedAssignments.length}
+            onClick={()=>void clearBulkAssignments()}>
+            {working?<LoaderCircle size={16} className="animate-spin"/>:<Trash2 size={16}/>}
+            Bỏ phân công {bulkSelectedAssignments.length} ghế đã chọn
+          </button>
+        </div>
+      </section>}
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_345px]">
         <section className="card min-w-0 overflow-hidden" aria-label="Sơ đồ chỗ ngồi">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5eef1] p-4">
             <div><h2 className="text-base font-semibold">Vị trí trong hội trường</h2>
-              <p className="helper">{mode==="edit"&&canManage?(designSurface==="grid"?"Chọn ô vuông để đặt hoặc xóa ghế; giữ chuột để vẽ nhiều ô.":"Kéo ghế để thay đổi vị trí; nhấn ghế để chỉnh sửa thông tin."):"Chọn ghế để xem hoặc phân công đại biểu."}</p>
+              <p className="helper">{mode==="edit"&&canManage?(designSurface==="grid"?"Chọn ô vuông để đặt hoặc xóa ghế; giữ chuột để vẽ nhiều ô.":"Kéo ghế để thay đổi vị trí; nhấn ghế để chỉnh sửa thông tin."):mode==="bulk"?"Quét chuột hoặc vuốt qua các ghế đã phân công để chọn nhiều ghế, sau đó xác nhận bỏ phân công.":"Chọn ghế để xem hoặc phân công đại biểu."}</p>
             </div>
             {designSurface!=="grid"&&<div className="flex gap-1">
               <button type="button" className="btn btn-secondary !px-3" onClick={()=>setZoom(z=>Math.max(.6,+(z-.1).toFixed(2)))} aria-label="Thu nhỏ" disabled={zoom<=.6}><ZoomOut size={17}/></button>
@@ -930,6 +994,8 @@ export function SeatingClient({congressId,canManage}:Props){
           {designSurface==="grid"
             ?<SeatGridCanvas key={layoutId+"-"+gridRows+"x"+gridColumns} seats={seats} assignedSeatIds={assignedSeatIds}
                 stageLabel={stageLabel} selectedSeatId={selectedSeatId}
+                bulkMode={canManage&&mode==="bulk"} bulkEnabled={!working&&!dirty&&!!data?.layout}
+                bulkSelectedSeatIds={bulkSelectedSeatIds} onBulkPaint={bulkPaintSeat}
                 rows={gridRows} columns={gridColumns} onResize={resizeGrid}
                 delegateTotal={(data?.delegates||[]).filter(person=>person.is_active&&person.delegate_type!=="guest").length}
                 guestTotal={(data?.delegates||[]).filter(person=>person.is_active&&person.delegate_type==="guest").length}
@@ -939,7 +1005,8 @@ export function SeatingClient({congressId,canManage}:Props){
                 onPaint={patchGrid} onSelect={chooseSeat} onPreset={useGridPreset}/>
             :<>
           <div className="overflow-x-auto overflow-y-auto bg-[#f4f8fb] p-3 sm:p-4" style={{maxHeight:"690px"}} tabIndex={0} aria-label="Cuộn để xem các khu vực ghế">
-            <div className="seat-map-board relative overflow-hidden rounded-xl border border-[#d9e5ec] bg-white shadow-sm" style={{width:boardWidth*zoom,height:boardHeight*zoom}}>
+            <div className="seat-map-board relative overflow-hidden rounded-xl border border-[#d9e5ec] bg-white shadow-sm"
+              style={{width:boardWidth*zoom,height:boardHeight*zoom}} {...freeBulkSweep}>
               <div className="seat-map-stage absolute left-[18%] top-[22px] w-[64%] rounded-b-[8px] border border-[#3b5576] bg-[#105879] px-3 py-4 text-center font-semibold tracking-[.14em] text-white"
                    style={{fontSize:Math.max(11,15*zoom),top:22*zoom}}>
                 {stageLabel||"SÂN KHẤU"}
@@ -948,22 +1015,31 @@ export function SeatingClient({congressId,canManage}:Props){
               {seats.map(s=>{
                 const personId=assignments.get(s.id);
                 const isPresent=!!personId&&checkedIn.has(personId);
-                const isSelected=selectedSeatId===s.id;
+                const isSelected=mode==="bulk"?bulkSelectedSeatIds.has(s.id):selectedSeatId===s.id;
                 return <button
                   key={s.id} type="button" title={s.code+" — "+(s.blocked?"Khóa":personId?delegatesById.get(personId)?.full_name||"Đã phân":"Trống")}
                   aria-label={"Ghế "+s.code+", "+(s.blocked?"đã khóa":personId?("đã gán "+(delegatesById.get(personId)?.full_name||"đại biểu")):"chưa gán")}
-                  aria-pressed={isSelected} onClick={()=>chooseSeat(s.id)}
+                  aria-pressed={isSelected} data-bulk-seat-id={mode==="bulk"&&!!personId?s.id:undefined}
+                   onClick={event=>{
+                     if(mode==="bulk"){
+                       if(event.detail===0&&personId)bulkPaintSeat(s.id,!bulkSelectedSeatIds.has(s.id));
+                       return;
+                     }
+                     chooseSeat(s.id);
+                   }}
                   onPointerDown={e=>pointerDown(e,s)} onPointerMove={e=>pointerMove(e,s.id)}
                   onPointerUp={e=>pointerUp(e,s.id)} onPointerCancel={e=>pointerUp(e,s.id)}
                   className={"seat-map-button absolute flex items-center justify-center rounded-[6px] border-2 font-semibold transition-colors "+
-                    (isSelected?"z-10 !border-[#d9911c] !bg-[#fff0c4] !text-[#784913] ring-[3px] ring-[#f3c76a] ":
+                    (mode==="bulk"&&isSelected?"z-10 !border-[#c44545] !bg-[#fee2e2] !text-[#a32b2b] ring-[3px] ring-[#f87171] ":
+                     isSelected?"z-10 !border-[#d9911c] !bg-[#fff0c4] !text-[#784913] ring-[3px] ring-[#f3c76a] ":
                     s.blocked?"border-[#ced7df] bg-[#e9eef2] text-[#8b9dad] ":
                     isPresent?"border-[#66cfa7] bg-[#dff8ec] text-[#126543] ":
                     personId?"border-[#74b4d9] bg-[#e0f0fc] text-[#155d89] ":
                      s.seatType==="guest"?"border-[#ad91d6] bg-[#eee6fb] text-[#744fa2] ":
                     "border-[#cad8e1] bg-white text-[#527087] hover:border-[#0e8c8c] hover:bg-[#e6f7f3] ")+
                     (mode==="edit"&&canManage?"cursor-grab active:cursor-grabbing touch-none":"")}
-                  style={{left:s.x*zoom,top:s.y*zoom,width:47*zoom,height:42*zoom,fontSize:Math.max(9,11*zoom)}}>
+                  style={{left:s.x*zoom,top:s.y*zoom,width:47*zoom,height:42*zoom,fontSize:Math.max(9,11*zoom),
+                    touchAction:mode==="bulk"&&!!personId?"none":undefined}}>
                   {s.blocked?<LockKeyhole size={15*zoom}/>:String(s.seatNumber).padStart(2,"0")}
                 </button>;
               })}
@@ -1012,8 +1088,23 @@ export function SeatingClient({congressId,canManage}:Props){
           </section>}
 
           <section className="card p-4 sm:p-5">
-            <div className="flex items-center gap-2"><Armchair size={20} className="text-[#007eb8]"/><h2 className="text-base font-semibold">Thông tin ghế</h2></div>
-            {!selectedSeat?<p className="helper mt-3">Chọn một ghế trên sơ đồ để xem thông tin và chỉnh sửa phân công.</p>:<>
+            <div className="flex items-center gap-2"><Armchair size={20} className="text-[#007eb8]"/><h2 className="text-base font-semibold">{mode==="bulk"?"Ghế đang chọn":"Thông tin ghế"}</h2></div>
+            {mode==="bulk"?<div className="mt-3 space-y-3">
+                <p className="helper">Ghế đã chọn được tô đỏ. Chọn hoặc quét lại để bỏ khỏi danh sách.</p>
+                <p role="status" className="text-sm font-extrabold text-[#a43f2b]">{bulkSelectedAssignments.length} ghế đã chọn</p>
+                <div className="max-h-56 space-y-2 overflow-auto">
+                  {bulkSelectedAssignments.map(item=>{
+                    const chair=seats.find(seat=>seat.id===item.seat_id);
+                    const delegate=delegatesById.get(item.delegate_id);
+                    return <button key={item.seat_id} type="button" disabled={working}
+                      onClick={()=>bulkPaintSeat(item.seat_id,false)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#efdbcf] bg-white p-2 text-left text-xs hover:bg-[#fff0e7]">
+                      <span><strong>{chair?.code||"Ghế"}</strong> · {delegate?.full_name||"Đã phân"}</span>
+                      <span className="shrink-0 font-semibold text-red-700">Bỏ chọn</span>
+                    </button>;
+                  })}
+                </div>
+              </div>:!selectedSeat?<p className="helper mt-3">Chọn một ghế trên sơ đồ để xem thông tin và chỉnh sửa phân công.</p>:<>
               <div className="mt-4 rounded-xl border border-[#dcebf1] bg-[#f4f9fb] p-3">
                 <div className="flex items-center justify-between gap-2"><p className="text-xl font-bold">{selectedSeat.code}</p><span className={"badge "+(selectedSeat.blocked?"badge-gray":selectedDelegate?"badge-green":"badge-yellow")}>
                   {selectedSeat.blocked?"Khóa":selectedDelegate?"Đã phân":"Ghế trống"}

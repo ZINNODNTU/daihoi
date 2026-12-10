@@ -18,6 +18,16 @@ export type SeatingLayout={
 };
 export type SeatAssignment={seat_id:string;layout_id:string;delegate_id:string;assigned_at:string};
 export type SeatAssignmentChange={seatId:string;delegateId:string|null};
+
+/** Build an explicit, bounded merge request from assigned seats in the active layout.
+ * Ignore stale selection IDs and never clear other chairs by using "replace".
+ */
+export function bulkUnassignmentChanges(
+  assignments:readonly SeatAssignment[],selectedSeatIds:ReadonlySet<string>
+):SeatAssignmentChange[]{
+  return assignments.filter(a=>selectedSeatIds.has(a.seat_id))
+    .map(a=>({seatId:a.seat_id,delegateId:null}));
+}
 /** Mirror seating_apply_assignments (merge / replace) after a successful atomic RPC.
  * A server-confirmed change can update the chair map without refetching/remounting it.
  */

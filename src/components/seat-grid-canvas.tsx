@@ -9,10 +9,13 @@ import {
  type SeatDraft,type SeatGridPreset,type SeatGridSize,type SeatType
 } from "@/lib/seating";
 import type {SeatGridCommand} from "@/lib/seating-plan";
+import {useSeatBulkSweep} from "@/components/use-seat-bulk-sweep";
 
 type Tool="toggle"|"paint"|"erase"|"inspect";
 type Props={
  seats:SeatDraft[];assignedSeatIds:ReadonlySet<string>;
+  bulkMode:boolean;bulkEnabled:boolean;bulkSelectedSeatIds:ReadonlySet<string>;
+  onBulkPaint:(seatId:string,selected:boolean)=>void;
  stageLabel:string;selectedSeatId:string;editable:boolean;
  rows:number;columns:number;
  delegateTotal:number;guestTotal:number;
@@ -31,6 +34,7 @@ const commands:{tool:Tool;label:string;icon:typeof MousePointer2}[]=[
 ];
 export function SeatGridCanvas({
  seats,assignedSeatIds,stageLabel,selectedSeatId,editable,
+  bulkMode,bulkEnabled,bulkSelectedSeatIds,onBulkPaint,
  rows,columns,delegateTotal,guestTotal,undoCount,redoCount,onUndo,onRedo,onCommand,
  onResize,onPaint,onSelect,onPreset
 }:Props){
@@ -45,6 +49,7 @@ export function SeatGridCanvas({
  const [batchError,setBatchError]=useState("");
  const stroke=useRef<{active:boolean,type:SeatType}|null>(null);
  const ignoreClick=useRef(false);
+  const bulkSweep=useSeatBulkSweep(bulkMode&&bulkEnabled,assignedSeatIds,bulkSelectedSeatIds,onBulkPaint);
  const total=rows*columns;
 
  useEffect(()=>{
@@ -236,7 +241,8 @@ export function SeatGridCanvas({
    </div>
    <div className="overflow-x-auto overscroll-x-contain bg-[#f2f6fa] px-3 py-5 sm:px-5"
      tabIndex={0} aria-label={"Lưới "+total+" vị trí chỗ ngồi, cuộn để xem"}>
-     <div className="seat-grid-surface mx-auto w-max rounded-xl border border-[#d5e3eb] bg-white px-4 pb-5 pt-4 shadow-[0_4px_24px_rgba(31,65,88,.045)] sm:px-6">
+     <div className="seat-grid-surface mx-auto w-max rounded-xl border border-[#d5e3eb] bg-white px-4 pb-5 pt-4 shadow-[0_4px_24px_rgba(31,65,88,.045)] sm:px-6"
+        {...bulkSweep}>
        <div className="mb-5 flex justify-center">
          <div className="w-[min(46%,300px)] rounded-b-xl border border-[#195c7e] bg-[#12587b] px-3 py-3 text-center text-[11px] font-extrabold uppercase tracking-[.14em] text-white">
            {stageLabel||"SÂN KHẤU"}
@@ -263,16 +269,18 @@ export function SeatGridCanvas({
            {Array.from({length:columns},(_,column)=>{
              const index=row*columns+column,seat=cells.get(index);
              const occupied=!!seat&&assignedSeatIds.has(seat.id);
-             const selected=!!seat&&selectedSeatId===seat.id;
+             const selected=!!seat&&(bulkMode?bulkSelectedSeatIds.has(seat.id):selectedSeatId===seat.id);
              const guest=seat?.seatType==="guest";
              const label="Hàng "+rowLabelAt("A",row)+", "+
                (!seat?"cột lưới "+(column+1)+", lối đi/ô trống":
                  "ghế số "+seat.seatNumber+" ("+(guest?"khách mời":"đại biểu")+") ở cột lưới "+(column+1)+(seat.blocked?", đã khóa":""))+
-               (occupied?", đã phân công":"");
+               (occupied?", đã phân công":"")+(bulkMode&&selected?", đã chọn để bỏ phân công":"");
              return <button key={index} type="button" title={label} aria-label={label}
-               aria-pressed={!!seat} data-grid-cell={index}
+               aria-pressed={bulkMode?selected:!!seat} data-grid-cell={index}
+                style={bulkMode&&occupied?{touchAction:"none"}:undefined}
+                data-bulk-seat-id={bulkMode&&occupied?seat?.id:undefined}
                onPointerDown={event=>{
-                 if(!editable||event.pointerType!=="mouse"||event.button!==0)return;
+                 if(bulkMode||!editable||event.pointerType!=="mouse"||event.button!==0)return;
                  ignoreClick.current=true;
                  if(tool==="inspect"){if(seat)onSelect(seat.id);return;}
                  const desired=tool==="paint"?true:tool==="erase"?false:!seat;
@@ -280,15 +288,21 @@ export function SeatGridCanvas({
                  apply(row,column,desired,seatType);
                }}
                onPointerEnter={event=>{
-                 if(event.pointerType==="mouse"&&event.buttons===1&&stroke.current)
+                 if(!bulkMode&&event.pointerType==="mouse"&&event.buttons===1&&stroke.current)
                    apply(row,column,stroke.current.active,stroke.current.type);
                }}
-               onClick={()=>{
-                 if(ignoreClick.current){ignoreClick.current=false;return;}
+               onClick={event=>{
+                 if(bulkMode){
+                    // Keyboard / screen-reader activation; pointer actions use the brush.
+                    if(event.detail===0&&seat&&occupied)onBulkPaint(seat.id,!bulkSelectedSeatIds.has(seat.id));
+                    return;
+                  }
+                  if(ignoreClick.current){ignoreClick.current=false;return;}
                  apply(row,column);
                }}
                className={"seat-grid-cell relative flex h-[37px] w-[37px] items-center justify-center rounded-[5px] border text-[10px] font-extrabold tabular-nums focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087dad] touch-manipulation "+
-                 (selected?"border-[#d79b3b] bg-[#fff0c9] text-[#865b19] ring-2 ring-[#e9bb5c] ":
+                 (bulkMode&&selected?"z-10 border-[#bf4242] bg-[#fee2e2] text-[#991b1b] ring-2 ring-[#f87171] ":
+                   selected?"border-[#d79b3b] bg-[#fff0c9] text-[#865b19] ring-2 ring-[#e9bb5c] ":
                   seat?.blocked?"border-[#b9c4ce] bg-[#dae1e8] text-[#768695] ":
                   guest?"border-[#9c81ce] bg-[#eee5fc] text-[#67419f] ":
                   occupied?"border-[#59a99e] bg-[#d6f1ea] text-[#14675b] ":
