@@ -7,6 +7,7 @@ import type {CongressKind} from "@/components/brand-mark";
 import type {Checkin,Delegate} from "@/lib/types";
 import type {SeatPlacement} from "@/lib/attendance-seating";
 import {displayTime} from "@/lib/attendance-report";
+import {displaySeatCode} from "@/lib/seat-display-code";
 
 type Props={
  latest:Checkin|null;person:Delegate|null;seat:SeatPlacement|null;
@@ -64,7 +65,7 @@ export function AttendanceDeskWelcome({latest,person,seat,congressKind,sessionNa
        <Users size={17}/><span className="min-w-0 break-words">{person.unit||"Chưa cập nhật đơn vị"}</span>
       </span>
       <span className="inline-flex items-center gap-2 rounded-xl border border-[#c5e9db] bg-[#edf9f2] px-3 py-2 text-[13px] font-black text-[#0c8264]">
-       <Armchair size={17}/> Ghế {seat?.code||"chưa phân"}
+       <Armchair size={17}/> Ghế {displaySeatCode(seat?.code)||"chưa phân"}
       </span>
      </div>
      <p className="mt-4 flex items-center justify-center gap-2 text-[12px] font-semibold text-[#6c8a9b] sm:justify-start">

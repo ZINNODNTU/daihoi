@@ -8,6 +8,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {Armchair,ArrowUpRight,BookOpen,Camera,CheckCircle2,History,Maximize2,Minimize2,Printer,Users,X} from "lucide-react";
 import {DelegateBarcode} from "@/components/delegate-barcode";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import {getWindowStatus} from "@/lib/attendance-window";
 import {calculateDelegatePassScale} from "@/lib/delegate-pass-layout";
 import type {PortalDelegate,PortalSession} from "@/lib/delegate-portal";
@@ -78,7 +79,7 @@ export function DelegatePass({item,priority}:{item:PortalDelegate;priority:boole
     <div className="min-w-0">
      <p className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#7890a1]">VỊ TRÍ CHỖ NGỒI</p>
      <p className={"mt-1 break-words text-[17px] font-extrabold "+theme.accent}>
-      {seat?.code||"Chưa phân ghế"}
+      {displaySeatCode(seat?.code)||"Chưa phân ghế"}
      </p>
     </div>
     <span className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm "+theme.accent}>
@@ -218,7 +219,7 @@ export function MyDelegateCards({items,readOnly=false,allowedAbilities}:{items:P
      {can("portal.seating")&&<Link href={"/my-card/seats"+(currentSession?"?sessionId="+encodeURIComponent(currentSession.id):"")}
       prefetch={false} className="flex min-h-[72px] items-center gap-3 rounded-xl border border-[#cbdfe9] bg-white px-3.5 text-[#235c77] shadow-sm">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#e9f3f9]"><Armchair size={21}/></span>
-      <span className="min-w-0"><span className="block text-[13px] font-bold">Ghế của tôi</span><span className="mt-0.5 block truncate text-[11px] text-[#6d8ea0]">{currentSession?.seat?.code||"Xem sơ đồ"}</span></span>
+      <span className="min-w-0"><span className="block text-[13px] font-bold">Ghế của tôi</span><span className="mt-0.5 block truncate text-[11px] text-[#6d8ea0]">{displaySeatCode(currentSession?.seat?.code)||"Xem sơ đồ"}</span></span>
      </Link>}
      <div className="col-span-2 grid grid-cols-3 gap-2 rounded-xl border border-[#dce7eb] bg-white p-2">
       {([{href:"/my-card/documents"+selectedQuery,label:"Tài liệu",icon:BookOpen},

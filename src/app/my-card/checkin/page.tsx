@@ -7,6 +7,7 @@ import {getPortalCongressContext} from "@/lib/active-congress";
 import {hasPortalAbility} from "@/lib/rbac-server";
 import {BrandMark} from "@/components/brand-mark";
 import {delegateTheme} from "@/lib/delegate-brand-theme";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import {DelegateCheckinScanner} from "@/components/delegate-checkin-scanner";
 import {DelegateUnavailable} from "@/components/delegate-page-elements";
 import {currentPortalPreview} from "@/lib/portal-preview-context";
@@ -75,7 +76,7 @@ export default async function DelegateCheckinPage(){
       <Clock3 size={15} className="shrink-0"/> {localWindow(primary.starts_at)} – {localWindow(primary.ends_at)}
      </p>}
      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#edf1f4] pt-3 text-[12px] text-[#58768a]">
-      <span className="inline-flex items-center gap-1.5"><Armchair size={16} className={theme.accent}/> Ghế: <strong className="text-[#233f53]">{primary?.seat?.code||"Chưa phân"}</strong></span>
+      <span className="inline-flex items-center gap-1.5"><Armchair size={16} className={theme.accent}/> Ghế: <strong className="text-[#233f53]">{displaySeatCode(primary?.seat?.code)||"Chưa phân"}</strong></span>
       <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={16} className={theme.accent}/> Đã tham dự: <strong className="text-[#233f53]">{current.history.length} lượt</strong></span>
      </div>
      {!open.length&&<p className="mt-3 text-[12px] leading-5 text-[#617c8c]">

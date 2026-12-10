@@ -1,11 +1,12 @@
 import {projectSeatGrid,type SeatGridSize} from "@/lib/seating";
 import type {LiveLayout,LiveSeat} from "@/lib/attendance-live";
+import {displaySeatCode} from "@/lib/seat-display-code";
 
 /** Projected labels are read-only; originals only change when BTC saves. */
 export function projectedSeatCode(seat:LiveSeat,numbers:ReadonlyMap<string,number>){
  const number=numbers.get(seat.id);
- return number===undefined?seat.code:
-  seat.zone+"-"+seat.row_label+"-"+String(number).padStart(2,"0");
+ return number===undefined?displaySeatCode(seat.code):
+  seat.row_label+"-"+String(number).padStart(2,"0");
 }
 export type ProjectedSeatGrid={
  size:SeatGridSize;

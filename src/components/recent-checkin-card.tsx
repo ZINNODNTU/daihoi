@@ -3,6 +3,7 @@
 
 import {Armchair,CheckCircle2,Clock3,IdCard,MapPin,UserRound,Users} from "lucide-react";
 import {displayTime} from "@/lib/attendance-report";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import type {Checkin,Delegate} from "@/lib/types";
 import type {SeatPlacement} from "@/lib/attendance-seating";
 import {DelegatePortrait} from "@/components/delegate-portrait";
@@ -60,7 +61,7 @@ export function RecentCheckinCard({latest,recent,delegates,seats,now,congressKin
       <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.08em] text-[#6c94a9]">
        <Armchair size={14}/> Vị trí ghế
       </p>
-      <p className="mt-1.5 break-words text-[19px] font-extrabold text-[#086d9b]">{seat?.code||"Chưa phân ghế"}</p>
+      <p className="mt-1.5 break-words text-[19px] font-extrabold text-[#086d9b]">{displaySeatCode(seat?.code)||"Chưa phân ghế"}</p>
       <p className="mt-1 text-xs text-[#617f91]">{seat?seat.layoutTitle+" · Hàng "+seat.rowLabel+" · Ghế "+seat.seatNumber:"BTC chưa xếp chỗ ngồi"}</p>
      </div>
      <div className="min-w-0 rounded-xl border border-[#e3eaf0] bg-[#f8fafb] px-3 py-3.5">

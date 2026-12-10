@@ -86,7 +86,7 @@ test("Chào mừng bàn quét chỉ hiển thị một lượt thành công củ
  assert.match(welcome,/latest&&person\?/);
  assert.match(welcome,/key=\{latest.id\}/);
  assert.match(welcome,/photoPath=\{person.photo_path\}/);
- assert.match(welcome,/seat\?\.code\|\|"chưa phân"/);
+ assert.match(welcome,/displaySeatCode\(seat\?\.code\)\|\|"chưa phân"/);
  assert.match(welcome,/ĐÃ ĐIỂM DANH THÀNH CÔNG/);
  assert.match(welcome,/Không hiển thị lượt điểm danh cũ/);
  assert.doesNotMatch(welcome,/recent\.slice|\.map\(\(checkin/);

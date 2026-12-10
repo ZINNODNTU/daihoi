@@ -4,6 +4,7 @@ import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {Focus,Info,Layers3,Minus,Plus,MapPinned,RotateCw,Maximize2,X} from "lucide-react";
 import {projectSeatGrid,rowLabelAt,seatGridSizeValid} from "@/lib/seating";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import type {MyHallMap,HallSeat} from "@/lib/delegate-seat-map";
 
 type Choice={id:string;name:string;congressName:string};
@@ -54,9 +55,9 @@ export function DelegateSeatHall({map,choices,previewHref}:{map:MyHallMap|null;c
  const placed=Boolean(found&&(seatNumbers.has(found.id)||outside.some(seat=>seat.id===found.id)));
  const gridIndex=found?[...cells.entries()].find(([,seat])=>seat.id===found.id)?.[0]:undefined;
  const displayedSeatCode=found&&gridIndex!==undefined?
-  found.zone+"-"+rowLabelAt("A",Math.floor(gridIndex/size.columns))+"-"+
+  rowLabelAt("A",Math.floor(gridIndex/size.columns))+"-"+
    String(seatNumbers.get(found.id)).padStart(2,"0"):
-  map?.session.seat?.code||"Chưa phân ghế";
+  displaySeatCode(map?.session.seat?.code)||"Chưa phân ghế";
 
  function focusMySeat(smooth=true){
   const area=scroller.current,seat=mine.current;
@@ -244,7 +245,7 @@ export function DelegateSeatHall({map,choices,previewHref}:{map:MyHallMap|null;c
        const highlighted=seat.id===map.ownSeatId;
        return <div key={seat.id} ref={highlighted?mine:undefined}
         data-my-seat={highlighted?"true":undefined}
-        title={highlighted?"Ghế của bạn: "+seat.code:"Ghế "+seat.code}
+        title={highlighted?"Ghế của bạn: "+displaySeatCode(seat.code):"Ghế "+displaySeatCode(seat.code)}
         className={"absolute flex items-center justify-center rounded-[5px] border text-[10px] font-extrabold "+(
          highlighted?"z-10 border-[#a06b25] bg-[#f4c666] text-[#62410c] ring-[2px] ring-[#ffdf96]":
          seat.blocked?"border-[#9cb1bb] bg-[#a9bdc5] text-[#647982]":

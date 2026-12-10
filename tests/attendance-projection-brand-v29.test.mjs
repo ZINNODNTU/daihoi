@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
 import * as seating from "../src/lib/seating.ts";
+import {displaySeatCode} from "../src/lib/seat-display-code.ts";
 
 const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 const source=read("../src/lib/attendance-seat-projection.ts");
@@ -13,6 +14,7 @@ const exports={};
 new Function("require","module","exports",js)(
  name=>{
   if(name==="@/lib/seating")return seating;
+   if(name==="@/lib/seat-display-code")return {displaySeatCode};
   throw Error("Unexpected dependency "+name);
  },{exports},exports
 );

@@ -9,6 +9,7 @@ import {
  UserRound,Users,UserX,Wifi
 } from "lucide-react";
 import {displayTime} from "@/lib/attendance-report";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import {getWindowLabel,getWindowStatus} from "@/lib/attendance-window";
 import {rowLabelAt} from "@/lib/seating";
 import {projectAttendanceSeats} from "@/lib/attendance-seat-projection";
@@ -221,8 +222,8 @@ export function AttendanceLiveBoard({congressId,congressName,sessions,initialSes
            const state=classifySeat(seat,map.seatAssignment.get(seat.id),map.checked);
            const highlighted=selectedSeatId===seat.id;
            return <button key={col} type="button" onClick={()=>setSelectedSeatId(seat.id)}
-            title={seat.code+" · "+(person?.full_name||"Chưa phân công")}
-            aria-label={seat.code+" – "+(person?.full_name||"Chưa phân công")+" – "+legend.find(x=>x.key===state)?.label}
+            title={displaySeatCode(seat.code)+" · "+(person?.full_name||"Chưa phân công")}
+            aria-label={displaySeatCode(seat.code)+" – "+(person?.full_name||"Chưa phân công")+" – "+legend.find(x=>x.key===state)?.label}
             className={"flex h-9 min-w-0 items-center justify-center rounded-[6px] border text-[11px] font-extrabold transition "+
              seatStyles[state]+(seat.seat_type==="guest"?" ring-1 ring-[#8b69b1] ring-inset":"")+
              (highlighted?" outline outline-2 outline-offset-1 outline-[#006e9c]":"")}>
@@ -239,7 +240,7 @@ export function AttendanceLiveBoard({congressId,congressName,sessions,initialSes
         const person=map.delegate.get(map.seatAssignment.get(seat.id)||"");
         const state=classifySeat(seat,map.seatAssignment.get(seat.id),map.checked);
         return <button key={seat.id} type="button" onClick={()=>setSelectedSeatId(seat.id)}
-         title={person?.full_name||"Chưa phân công"} className={"rounded-lg border px-3 py-2 text-xs font-bold "+seatStyles[state]}>{seat.code}</button>;
+         title={person?.full_name||"Chưa phân công"} className={"rounded-lg border px-3 py-2 text-xs font-bold "+seatStyles[state]}>{displaySeatCode(seat.code)}</button>;
        })}</div>
       </div>}
       <div className="grid grid-cols-2 gap-3 border-t border-[#e7eef1] bg-[#fbfdfe] px-4 py-4">
@@ -284,14 +285,14 @@ export function AttendanceLiveBoard({congressId,congressName,sessions,initialSes
        <p className="mt-2 text-xs text-[#8296a3]">
         {(()=>{
          const seat=data.seats.find(s=>map.seatAssignment.get(s.id)===latestDelegate.id);
-         return seat?"Vị trí ghế: "+seat.code+" · "+room?.title:"Vị trí ghế: Chưa phân ghế trong hội trường đang xem";
+         return seat?"Vị trí ghế: "+displaySeatCode(seat.code)+" · "+room?.title:"Vị trí ghế: Chưa phân ghế trong hội trường đang xem";
         })()}
        </p>
       </div>:<div className="px-5 py-12 text-center text-sm text-[#8199a4]">Đang chờ đại biểu điểm danh...</div>}
      </section>
      {selectedSeat&&<section className="overflow-hidden rounded-xl border border-[#d9e7ec] bg-white p-4">
       <div className="flex items-center justify-between gap-2">
-       <h3 className="text-[13px] font-extrabold text-[#345c70]">Chi tiết vị trí {selectedSeat.code}</h3>
+       <h3 className="text-[13px] font-extrabold text-[#345c70]">Chi tiết vị trí {displaySeatCode(selectedSeat.code)}</h3>
        <button type="button" className="text-[11px] font-bold text-[#7a98a8]" onClick={()=>setSelectedSeatId("")}>Đóng</button>
       </div>
       <div className="mt-3 flex items-center gap-3">

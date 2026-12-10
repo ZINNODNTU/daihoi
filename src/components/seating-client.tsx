@@ -15,6 +15,7 @@ import {
   type SeatingSession,type ImportEntry,type ImportIssue,type SeatGridPreset,type SeatType,type SeatGridSize
 } from "@/lib/seating";
 import {SeatGridCanvas} from "@/components/seat-grid-canvas";
+import {displaySeatCode} from "@/lib/seat-display-code";
 import {useSeatBulkSweep} from "@/components/use-seat-bulk-sweep";
 import {applySeatGridCommand,type SeatGridCommand} from "@/lib/seating-plan";
 
@@ -1106,7 +1107,7 @@ export function SeatingClient({congressId,canManage}:Props){
                 </div>
               </div>:!selectedSeat?<p className="helper mt-3">Chọn một ghế trên sơ đồ để xem thông tin và chỉnh sửa phân công.</p>:<>
               <div className="mt-4 rounded-xl border border-[#dcebf1] bg-[#f4f9fb] p-3">
-                <div className="flex items-center justify-between gap-2"><p className="text-xl font-bold">{selectedSeat.code}</p><span className={"badge "+(selectedSeat.blocked?"badge-gray":selectedDelegate?"badge-green":"badge-yellow")}>
+                <div className="flex items-center justify-between gap-2"><p className="text-xl font-bold">{displaySeatCode(selectedSeat.code)}</p><span className={"badge "+(selectedSeat.blocked?"badge-gray":selectedDelegate?"badge-green":"badge-yellow")}>
                   {selectedSeat.blocked?"Khóa":selectedDelegate?"Đã phân":"Ghế trống"}
                 </span></div>
                 <p className="helper mt-1">{selectedSeat.zone} · Hàng {selectedSeat.rowLabel} · Vị trí {selectedSeat.seatNumber} · {selectedSeat.seatType==="guest"?"Ghế khách mời":"Ghế đại biểu"}</p>
