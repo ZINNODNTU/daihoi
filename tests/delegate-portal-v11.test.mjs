@@ -80,7 +80,8 @@ test("Mỗi chức năng có một route riêng và thanh điều hướng đi�
  assert.match(scanner,/delegate-camera-select/);
  assert.match(scanner,/\/api\/attendance\/self-checkin/);
  assert.match(scanner,/window\.isSecureContext/);
- assert.match(scanner,/capture="environment"/);
+ assert.match(scanner,/type="file" accept="image\/\*"/);
+  assert.doesNotMatch(scanner,/capture="environment"/);
  const btc=content("../src/components/attendance-client.tsx");
  assert.match(btc,/btc-camera-select/);
  assert.match(btc,/BrowserMultiFormatReader.listVideoInputDevices/);

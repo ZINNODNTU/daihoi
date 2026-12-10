@@ -50,7 +50,9 @@ test("scanner retains secure checkin, tracked camera and accessible fallback aft
  assert.match(ui,/fetch\("\/api\/attendance\/self-checkin"/);
  assert.match(ui,/credentials:"same-origin"/);
  assert.match(ui,/!window\.isSecureContext/);
- assert.match(ui,/capture="environment"/);
+ assert.match(ui,/type="file" accept="image\/\*"/);
+  assert.doesNotMatch(ui,/capture="environment"/);
+  assert.match(ui,/Chọn ảnh QR từ thư viện/);
  assert.match(ui,/decodeFromImageUrl\(photoUrl\)/);
  assert.match(ui,/URL\.revokeObjectURL\(photoUrl\)/);
  assert.match(ui,/role="status" aria-live="polite"/);

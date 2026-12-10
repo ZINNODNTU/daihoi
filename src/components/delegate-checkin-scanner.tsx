@@ -27,7 +27,7 @@ export function DelegateCheckinScanner({kind="doan"}:{kind?:CongressKind}){
  const controlsRef=useRef<{stop():void}|null>(null);
  const locked=useRef(false);
  const busyRef=useRef(false);
- const captureRef=useRef<HTMLInputElement>(null);
+ const photoPickerRef=useRef<HTMLInputElement>(null);
 
  function stopCamera(){
   controlsRef.current?.stop();
@@ -57,7 +57,7 @@ export function DelegateCheckinScanner({kind="doan"}:{kind?:CongressKind}){
   if(!code){setError("Đây không phải mã QR điểm danh của phiên. Hãy quét QR của phiên do Ban Tổ chức cung cấp tại bàn điểm danh.");return;}
   void checkin(code);
  }
- async function scanCapturedPhoto(event:ChangeEvent<HTMLInputElement>){
+ async function scanSelectedPhoto(event:ChangeEvent<HTMLInputElement>){
   const file=event.currentTarget.files?.[0];
   if(!file)return;
   stopCamera();setError("");setCameraError("");
@@ -73,7 +73,7 @@ export function DelegateCheckinScanner({kind="doan"}:{kind?:CongressKind}){
    receive(decoded.getText());
   }catch{setCameraError("Không đọc được mã QR trong ảnh. Hãy chụp lại để mã rõ nét và đủ sáng.");}
   finally{URL.revokeObjectURL(photoUrl);setDecodingPhoto(false);
-   if(captureRef.current)captureRef.current.value="";}
+   if(photoPickerRef.current)photoPickerRef.current.value="";}
  }
  const refreshCameras=useCallback(async()=>{
   if(!navigator.mediaDevices?.enumerateDevices)return;
@@ -170,11 +170,11 @@ export function DelegateCheckinScanner({kind="doan"}:{kind?:CongressKind}){
    </button>
    <div className="grid gap-2.5 sm:grid-cols-2">
     <div>
-     <input ref={captureRef} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Chụp ảnh hoặc chọn ảnh QR điểm danh" onChange={e=>void scanCapturedPhoto(e)}/>
-     <button type="button" disabled={decodingPhoto||submitting} onClick={()=>captureRef.current?.click()}
+     <input ref={photoPickerRef} type="file" accept="image/*" className="sr-only" aria-label="Chọn ảnh mã QR điểm danh từ thư viện ảnh hoặc tệp trên thiết bị" onChange={e=>void scanSelectedPhoto(e)}/>
+     <button type="button" disabled={decodingPhoto||submitting} onClick={()=>photoPickerRef.current?.click()}
       className={"inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-[12px] font-bold transition disabled:opacity-55 "+theme.secondary}>
       {decodingPhoto?<LoaderCircle size={17} className="animate-spin"/>:<ImagePlus size={18}/>}
-      {decodingPhoto?"Đang đọc QR...":"Quét từ ảnh đã chụp"}
+      {decodingPhoto?"Đang đọc QR...":"Chọn ảnh QR từ thư viện"}
      </button>
     </div>
     <Link href="/my-card/history" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dce6eb] bg-[#f8fbfc] px-3 text-[12px] font-bold text-[#516e83] hover:bg-[#eef5f9]"><CheckCircle2 size={18}/> Lịch sử tham dự</Link>
