@@ -79,7 +79,7 @@ export function generateSection(settings:GeneratedSection,existing:SeatDraft[],m
     const rowLabel=rowLabelAt(settings.startRow,r);
     for(let col=0;col<settings.seatsPerRow;col++){
       const number=col+1;
-      const code=zone+"-"+rowLabel+"-"+String(number).padStart(2,"0");
+      const code=rowLabel+"-"+String(number).padStart(2,"0");
       const x=settings.startX+col*58+(settings.aisleAfter&&col>=settings.aisleAfter?48:0);
       const y=settings.startY+r*61;
       if(x>3900||y>3900)throw new Error("Sơ đồ vượt kích thước tối đa 4000px.");
@@ -129,7 +129,8 @@ export function validateImport(entries:ImportEntry[],seats:SeatDraft[],delegates
   if(entries.length>500)issues.push({line:0,message:"Tối đa 500 dòng phân ghế."});
   entries.forEach((entry,index)=>{
     const line=index+2;
-    const seatCode=entry.seatCode.toUpperCase();
+    const rawSeatCode=entry.seatCode.toUpperCase();
+    const seatCode=codes.has(rawSeatCode)?rawSeatCode:rawSeatCode.replace(/^[A-Z0-9_]+-(?=[A-Z]{1,2}-\d{2}(?:-\d+)?$)/,"");
     const delegateCode=entry.delegateCode.toUpperCase();
     if(!seatCode||!codes.has(seatCode))issues.push({line,message:"Mã ghế không tồn tại: "+entry.seatCode});
     else if(seatByCode.get(seatCode)?.blocked&&delegateCode)
@@ -208,7 +209,7 @@ export function renumberGridSeats(seats:SeatDraft[],size:SeatGridSize=DEFAULT_SE
     if(row!==currentRow){currentRow=row;number=0;}
     const seatNumber=++number;
     const rowLabel=rowLabelAt("A",row);
-    const base=seat.zone+"-"+rowLabel+"-"+String(seatNumber).padStart(2,"0");
+    const base=rowLabel+"-"+String(seatNumber).padStart(2,"0");
     let code=base,suffix=2;
     while(allocatedCodes.has(code.toUpperCase())&&suffix<1000)code=base+"-"+suffix++;
     if(allocatedCodes.has(code.toUpperCase()))throw new Error("Không tạo được mã ghế duy nhất.");
@@ -254,7 +255,7 @@ export function setSeatGridCells(
     const row=Math.floor(index/size.columns),column=index%size.columns;
     const {x,y}=seatGridPosition(row,column,size);
     const rowLabel=rowLabelAt("A",row),seatNumber=column+1;
-    const baseCode="G-"+rowLabel+"-"+String(seatNumber).padStart(2,"0");
+    const baseCode=rowLabel+"-"+String(seatNumber).padStart(2,"0");
     let code=baseCode,suffix=2;
     while(codes.has(code.toUpperCase())&&suffix<100)code=baseCode+"-"+suffix++;
     if(codes.has(code.toUpperCase()))

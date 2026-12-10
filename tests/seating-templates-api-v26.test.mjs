@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
 import {validateSeatDrafts,renumberGridSeats} from "../src/lib/seating.ts";
+import {displaySeatCode} from "../src/lib/seat-display-code.ts";
 
 const code=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 const evaluate=(source,mocks)=>{
@@ -17,7 +18,8 @@ const evaluate=(source,mocks)=>{
  return compiledModule.exports;
 };
 const helpers=evaluate(code("../src/lib/seating-templates.ts"),{
- "@/lib/seating":{validateSeatDrafts}
+ "@/lib/seating":{validateSeatDrafts},
+  "@/lib/seat-display-code":{displaySeatCode}
 });
 const userId="a1111111-aaaa-4111-8111-111111111111";
 const sourceCongress="b1111111-bbbb-4111-8111-111111111111";

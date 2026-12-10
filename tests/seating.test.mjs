@@ -8,9 +8,9 @@ const base={zone:"A",startRow:"A",rowCount:4,seatsPerRow:6,startX:100,startY:170
 test("Tạo 24 ghế có mã duy nhất và dành lối đi",()=>{
   const seats=generateSection(base,[],id);
   assert.equal(seats.length,24);
-  assert.equal(seats[0].code,"A-A-01");
-  assert.equal(seats[5].code,"A-A-06");
-  assert.equal(seats[6].code,"A-B-01");
+  assert.equal(seats[0].code,"A-01");
+  assert.equal(seats[5].code,"A-06");
+  assert.equal(seats[6].code,"B-01");
   assert.equal(seats[3].x-seats[2].x,106);
   assert.equal(validateSeatDrafts(seats),null);
 });
@@ -42,10 +42,10 @@ test("Phát hiện mã đại biểu sai, trùng đại biểu và ghế khóa",
     {id:id(),code:"DB002",full_name:"Đại biểu B",unit:"Khoa B",is_active:false}
   ];
   const problems=validateImport([
-    {seatCode:"A-A-01",delegateCode:"DB001"},
-    {seatCode:"A-A-02",delegateCode:"DB001"},
-    {seatCode:"A-A-09",delegateCode:"DB002"},
-    {seatCode:"A-A-01",delegateCode:"DB404"}
+    {seatCode:"A-01",delegateCode:"DB001"},
+    {seatCode:"A-02",delegateCode:"DB001"},
+    {seatCode:"A-09",delegateCode:"DB002"},
+    {seatCode:"A-01",delegateCode:"DB404"}
   ],seats,delegates);
   assert.ok(problems.some(p=>p.message.includes("khóa")));
   assert.ok(problems.some(p=>p.message.includes("nhiều ghế")));

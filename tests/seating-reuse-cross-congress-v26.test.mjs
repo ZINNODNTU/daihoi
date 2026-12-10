@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 import {createHash} from "node:crypto";
 import {validateSeatDrafts,renumberGridSeats} from "../src/lib/seating.ts";
+import {displaySeatCode} from "../src/lib/seat-display-code.ts";
 
 const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");
 function evaluate(source,modules){
@@ -16,7 +17,8 @@ function evaluate(source,modules){
  return m.exports;
 }
 const helpers=evaluate(read("../src/lib/seating-templates.ts"),{
- "@/lib/seating":{validateSeatDrafts}
+ "@/lib/seating":{validateSeatDrafts},
+  "@/lib/seat-display-code":{displaySeatCode}
 });
 const reuseHelpers=evaluate(read("../src/lib/seating-reuse.ts"),{"node:crypto":{createHash}});
 const user="a1111111-aaaa-4111-8111-111111111111";

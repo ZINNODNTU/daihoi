@@ -1,4 +1,5 @@
 import {validateSeatDrafts,type SeatDraft,type SeatType} from "@/lib/seating";
+import {displaySeatCode} from "@/lib/seat-display-code";
 
 /** Geometry-only snapshot: explicitly excludes delegate IDs, assignment IDs and seat IDs. */
 export type SeatTemplateSlot={
@@ -18,7 +19,7 @@ export function snapshotTemplateSeats(source:SeatDraft[]):SeatTemplateSlot[]{
  const issue=validateSeatDrafts(source);
  if(issue)throw new Error(issue);
  return source.map(seat=>({
-  code:seat.code.trim(),zone:seat.zone.trim(),rowLabel:seat.rowLabel.trim(),
+  code:displaySeatCode(seat.code),zone:seat.zone.trim(),rowLabel:seat.rowLabel.trim(),
   seatNumber:seat.seatNumber,x:seat.x,y:seat.y,blocked:seat.blocked,
   seatType:seat.seatType||"delegate"
  }));
@@ -38,7 +39,7 @@ export function instantiateTemplateSeats(raw:unknown,makeId:()=>string):SeatDraf
    (row.seatType!=="delegate"&&row.seatType!=="guest"))
    throw new Error("Mẫu ghế chứa dữ liệu không hợp lệ.");
   return {
-   id:makeId(),code:row.code.trim(),zone:row.zone.trim(),rowLabel:row.rowLabel.trim(),
+   id:makeId(),code:displaySeatCode(row.code),zone:row.zone.trim(),rowLabel:row.rowLabel.trim(),
    seatNumber:row.seatNumber as number,x:row.x as number,y:row.y as number,
    blocked:row.blocked,seatType:row.seatType as SeatType
   };

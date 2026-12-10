@@ -1,4 +1,4 @@
-﻿import {test} from "node:test";
+import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
@@ -19,7 +19,7 @@ test("12 hàng x 15 cột = 180 ô, ghế cuối ở hàng L vị trí 15",()=>{
   const result=setSeatGridCells([],seatGridPattern("full",size),new Set(),id,size,"delegate");
   assert.equal(result.error,null);
   assert.equal(result.seats.length,180);
-  assert.equal(result.seats.at(-1).code,"G-L-15");
+  assert.equal(result.seats.at(-1).code,"L-15");
   assert.deepEqual(seatGridPosition(11,14,size),{x:907,y:850});
   assert.equal(seatGridCellIndex(result.seats.at(-1),size),179);
   assert.equal(validateSeatDrafts(result.seats),null);

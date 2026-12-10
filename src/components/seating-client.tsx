@@ -648,7 +648,8 @@ export function SeatingClient({congressId,canManage}:Props){
   async function importExcel(){
     if(!importEntries.length||importIssues.length||!data?.layout)return;
     const items=importEntries.map(entry=>({
-      seatId:seatsByCode.get(entry.seatCode.toUpperCase())!.id,
+      seatId:(seatsByCode.get(entry.seatCode.toUpperCase())||
+        seatsByCode.get(displaySeatCode(entry.seatCode).toUpperCase()))!.id,
       delegateId:entry.delegateCode?data.delegates.find(d=>d.code.toUpperCase()===entry.delegateCode.toUpperCase())!.id:null
     }));
     if(importMode==="replace"&&!window.confirm("THAY THẾ toàn bộ phân công hiện tại của sơ đồ này? Ghế không có trong Excel sẽ bị bỏ phân công."))return;

@@ -15,7 +15,7 @@ test("Đánh số ghế liên tục hàng ngang, bỏ qua lối đi và ô trố
  const result=setSeatGridCells([],chosen,new Set(),id,size);
  assert.equal(result.error,null);
  assert.deepEqual(result.seats.filter(s=>s.rowLabel==="A").map(s=>[cell(s),s.code,s.seatNumber]),[
-  [0,"G-A-01",1],[1,"G-A-02",2],[4,"G-A-03",3],[7,"G-A-04",4]
+  [0,"A-01",1],[1,"A-02",2],[4,"A-03",3],[7,"A-04",4]
  ]);
  assert.deepEqual(result.seats.filter(s=>s.rowLabel==="B").map(s=>s.seatNumber),[1,2]);
  assert.deepEqual(result.seats.filter(s=>s.rowLabel==="C").map(s=>s.seatNumber),[1,2]);
@@ -29,10 +29,10 @@ test("Ghế đại biểu và khách mời chung một chuỗi số ghế, ô tr
  assert.equal(both.error,null);
  assert.deepEqual(both.seats.filter(s=>s.rowLabel==="A").map(s=>[
   s.seatType,s.seatNumber,s.code]),[
-  ["guest",1,"G-A-01"],["delegate",2,"G-A-02"],
-  ["guest",3,"G-A-03"],["delegate",4,"G-A-04"]
+  ["guest",1,"A-01"],["delegate",2,"A-02"],
+  ["guest",3,"A-03"],["delegate",4,"A-04"]
  ]);
- assert.equal(both.seats.find(s=>cell(s)===15)?.code,"G-B-01");
+ assert.equal(both.seats.find(s=>cell(s)===15)?.code,"B-01");
 });
 
 test("Xóa/thêm ghế không đổi ID các ghế còn lại, giữ phân công và loại ghế",()=>{
@@ -42,7 +42,7 @@ test("Xóa/thêm ghế không đổi ID các ghế còn lại, giữ phân công
  assert.ok(assigned&&keep);
  const removed=setSeatGridCells(before,new Set([0,3,5]),new Set([assigned.id]),id,size,"guest");
  assert.equal(removed.error,null);
- assert.deepEqual(removed.seats.map(s=>s.code),["G-A-01","G-A-02","G-A-03"]);
+ assert.deepEqual(removed.seats.map(s=>s.code),["A-01","A-02","A-03"]);
  assert.equal(removed.seats.find(s=>cell(s)===5)?.id,assigned.id);
  assert.equal(removed.seats.find(s=>cell(s)===3)?.id,keep.id);
  assert.equal(removed.seats.find(s=>cell(s)===5)?.seatType,"delegate");
@@ -64,18 +64,18 @@ test("Chuẩn hóa sơ đồ cũ bị nhảy số giữ ID, không sửa ghế t
  }));
  const free={id:id(),code:"VIP-A-01",zone:"VIP",rowLabel:"A",seatNumber:1,x:1800,y:1020,blocked:false,seatType:"guest"};
  const fixed=renumberGridSeats([...legacy,free],size);
- assert.deepEqual(fixed.filter(s=>s.zone==="G").map(s=>s.code),["G-A-01","G-A-02","G-A-03","G-B-01"]);
+ assert.deepEqual(fixed.filter(s=>s.zone==="G").map(s=>s.code),["A-01","A-02","A-03","B-01"]);
  assert.equal(fixed.at(-1),free);
  for(let i=0;i<legacy.length;i++)assert.equal(fixed[i].id,legacy[i].id);
  assert.deepEqual(renumberGridSeats(fixed,size),fixed);
 });
 
 test("Không tạo mã trùng nếu ghế thủ công dùng mã trùng với số mới",()=>{
- const manual={id:id(),code:"G-A-02",zone:"VIP",rowLabel:"A",seatNumber:2,x:1700,y:1040,blocked:false,seatType:"guest"};
+ const manual={id:id(),code:"A-02",zone:"VIP",rowLabel:"A",seatNumber:2,x:1700,y:1040,blocked:false,seatType:"guest"};
  const made=setSeatGridCells([manual],new Set([0,4]),new Set(),id,size);
  assert.equal(made.error,null);
  assert.equal(validateSeatDrafts(made.seats),null);
- assert.ok(made.seats.some(s=>s.code==="G-A-02-2"));
+ assert.ok(made.seats.some(s=>s.code==="A-02-2"));
  assert.equal(made.seats[0],manual);
 });
 

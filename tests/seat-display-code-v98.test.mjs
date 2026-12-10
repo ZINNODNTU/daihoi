@@ -45,6 +45,6 @@ test("Tất cả giao diện đọc được mã ngắn, giữ nguyên mã gốc
  assert.doesNotMatch(projection,/seat\.zone\+"-"/);
  assert.match(admin,/value=\{selectedSeat\.code\}/);
  assert.match(admin,/seat\.code!==next\.seats\[index\]\.code/);
- assert.match(seating,/const baseCode="G-"\+rowLabel/);
+ assert.match(seating,/const baseCode=rowLabel\+"-"\+String\(seatNumber\)/);
  assert.match(seating,/zone:"G",rowLabel,seatNumber/);
 });

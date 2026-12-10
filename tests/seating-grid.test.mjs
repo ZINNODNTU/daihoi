@@ -20,14 +20,14 @@ test("Chọn ô -> tạo ghế có mã, bỏ ô -> xóa ghế và giữ ô lối
   let state=setSeatGridCells([],new Set([0,19,199]),new Set(),id);
   assert.equal(state.error,null);
   assert.equal(state.seats.length,3);
-  assert.equal(state.seats[0].code,"G-A-01");
-  assert.equal(state.seats[1].code,"G-A-02");
-  assert.equal(state.seats[2].code,"G-J-01");
+  assert.equal(state.seats[0].code,"A-01");
+  assert.equal(state.seats[1].code,"A-02");
+  assert.equal(state.seats[2].code,"J-01");
   assert.equal(seatGridCellIndex(state.seats[2]),199);
   assert.equal(validateSeatDrafts(state.seats),null);
   state=setSeatGridCells(state.seats,new Set([0,199]),new Set(),id);
   assert.equal(state.error,null);
-  assert.deepEqual(state.seats.map(s=>s.code),["G-A-01","G-J-01"]);
+  assert.deepEqual(state.seats.map(s=>s.code),["A-01","J-01"]);
 });
 test("Mẫu 200 ghế, lối đi giữa 180 ghế, lưới trắng 0 ghế",()=>{
   assert.equal(seatGridPattern("full").size,200);
@@ -52,7 +52,7 @@ test("Cập nhật canvas giữ nguyên ID ghế để bảo toàn phân công",
   const updated=setSeatGridCells(current,new Set([0,2,3]),new Set(),id);
   assert.equal(updated.error,null);
   assert.equal(updated.seats.find(s=>seatGridCellIndex(s)===0)?.id,keep.id);
-  assert.equal(updated.seats.find(s=>seatGridCellIndex(s)===3)?.code,"G-A-03");
+  assert.equal(updated.seats.find(s=>seatGridCellIndex(s)===3)?.code,"A-03");
 });
 test("Không xóa ghế đã gán đại biểu - cập nhật hàng loạt là nguyên tử",()=>{
   const current=setSeatGridCells([],new Set([0,1,2]),new Set(),id).seats;
@@ -74,12 +74,12 @@ test("Ghế tọa độ tự do giữ nguyên khi tô hoặc xóa lưới",()=>{
   assert.equal(empty.error,null);
   assert.deepEqual(empty.seats,[manual]);
 });
-test("Không tạo mã trùng nếu sơ đồ tự do đã có mã G-A-01",()=>{
-  const existing={id:id(),code:"G-A-01",zone:"VIP",rowLabel:"A",seatNumber:1,x:1700,y:1200,blocked:false};
+test("Không tạo mã trùng nếu sơ đồ tự do đã có mã A-01",()=>{
+  const existing={id:id(),code:"A-01",zone:"VIP",rowLabel:"A",seatNumber:1,x:1700,y:1200,blocked:false};
   const result=setSeatGridCells([existing],new Set([0]),new Set(),id);
   assert.equal(result.error,null);
   assert.equal(result.seats.length,2);
-  assert.ok(result.seats.some(s=>s.code==="G-A-01-2"));
+  assert.ok(result.seats.some(s=>s.code==="A-01-2"));
   assert.equal(validateSeatDrafts(result.seats),null);
 });
 test("Lưới có giới hạn và từ chối tọa độ/mã không hợp lệ",()=>{

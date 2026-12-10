@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
 import {validateSeatDrafts} from "../src/lib/seating.ts";
+import {displaySeatCode} from "../src/lib/seat-display-code.ts";
 
 const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 const moduleFrom=(source,mocks)=>{
@@ -15,7 +16,8 @@ const moduleFrom=(source,mocks)=>{
  return compiledModule.exports;
 };
 const {snapshotTemplateSeats,instantiateTemplateSeats}=moduleFrom(read("../src/lib/seating-templates.ts"),{
- "@/lib/seating":{validateSeatDrafts}
+ "@/lib/seating":{validateSeatDrafts},
+  "@/lib/seat-display-code":{displaySeatCode}
 });
 const seat=(id,code,x,seatType="delegate")=>({
  id,code,zone:"A",rowLabel:"A",seatNumber:1,x,y:190,blocked:false,seatType
