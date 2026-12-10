@@ -17,6 +17,22 @@ export type SeatingLayout={
   created_at:string;updated_at:string;
 };
 export type SeatAssignment={seat_id:string;layout_id:string;delegate_id:string;assigned_at:string};
+export type SeatAssignmentChange={seatId:string;delegateId:string|null};
+/** Mirror seating_apply_assignments (merge / replace) after a successful atomic RPC.
+ * A server-confirmed change can update the chair map without refetching/remounting it.
+ */
+export function reconcileSeatAssignments(
+  previous:SeatAssignment[],changes:SeatAssignmentChange[],mode:"merge"|"replace",
+  layoutId:string,assignedAt:string
+):SeatAssignment[]{
+  const affectedSeats=new Set(changes.map(change=>change.seatId));
+  const movedDelegates=new Set(changes.flatMap(change=>change.delegateId?[change.delegateId]:[]));
+  const retained=mode==="replace"?[]:previous.filter(assignment=>
+    !affectedSeats.has(assignment.seat_id)&&!movedDelegates.has(assignment.delegate_id));
+  return [...retained,...changes.filter(change=>change.delegateId!==null).map(change=>({
+    seat_id:change.seatId,layout_id:layoutId,delegate_id:change.delegateId!,assigned_at:assignedAt
+  }))];
+}
 export type SeatingDelegate={id:string;code:string;full_name:string;unit:string;is_active:boolean;delegate_type?:"official"|"alternate"|"guest"};
 export type SeatingSession={id:string;name:string;status:string;seating_layout_id:string|null};
 export type GeneratedSection={

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import {
   generateSection,parseSeatImport,validateImport,validateSeatDrafts,renumberGridSeats,projectSeatGrid,
-  seatGridCellIndex,seatGridPattern,seatGridSizeValid,setSeatGridCells,
+  seatGridCellIndex,seatGridPattern,seatGridSizeValid,setSeatGridCells,reconcileSeatAssignments,
   type SeatDraft,type SeatAssignment,type SeatingDelegate,type SeatingLayout,
   type SeatingSession,type ImportEntry,type ImportIssue,type SeatGridPreset,type SeatType,type SeatGridSize
 } from "@/lib/seating";
@@ -47,6 +47,8 @@ export function SeatingClient({congressId,canManage}:Props){
   const [working,setWorking]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [assignmentFeedback,setAssignmentFeedback]=useState<{kind:"success"|"error";message:string}|null>(null);
+  const assignmentInFlight=useRef(false);
   const [templates,setTemplates]=useState<SeatingTemplate[]>([]);
   const [templateLoading,setTemplateLoading]=useState(false);
   const [templateBusy,setTemplateBusy]=useState(false);
@@ -472,34 +474,55 @@ export function SeatingClient({congressId,canManage}:Props){
     }catch(reason){setError(reason instanceof Error?reason.message:"Không thể đồng bộ sơ đồ.");}
     finally{setWorking(false);}
    }
-   async function applyAssignments(items:{seatId:string;delegateId:string|null}[],assignMode:"merge"|"replace"="merge"){
-    if(dirty||!data?.layout||data.layout.id!==layoutId){
-      setError("Hãy lưu sơ đồ trước khi chọn người ngồi.");return;
-    }
-    setWorking(true);setError("");setNotice("");
-    try{
-      await postSeat({action:"assign",congressId,layoutId,expectedVersion:data.layout.version,
-        mode:assignMode,items});
-      await load(layoutId,sessionId);
-      setNotice("Đã cập nhật phân công chỗ ngồi.");
-    }catch(reason){setError(reason instanceof Error?reason.message:"Không phân công được ghế.");}
-    finally{setWorking(false);}
-  }
-  async function assignOne(personId:string|null){
-    if(!selectedSeat||selectedSeat.blocked)return;
-    if(personId){
-      const person=delegatesById.get(personId);
-      if(!person||((selectedSeat.seatType==="guest")!==(person.delegate_type==="guest"))){
-        setError("Loại ghế không phù hợp: ghế khách mời chỉ dành cho khách mời.");return;
-      }
-    }
-    const previous=personId?occupiedByDelegate.get(personId):undefined;
-    if(previous&&previous!==selectedSeat.id&&!window.confirm("Đại biểu đang có chỗ ngồi khác. Chuyển sang "+selectedSeat.code+"?"))return;
-    const occupant=assignments.get(selectedSeat.id);
-    if(occupant&&personId&&occupant!==personId&&!window.confirm("Ghế đang có người. Thay thế phân công hiện tại?"))return;
-    await applyAssignments([{seatId:selectedSeat.id,delegateId:personId}]);
-    setDelegateQuery("");
-  }
+   async function applyAssignments(items:{seatId:string;delegateId:string|null}[],assignMode:"merge"|"replace"="merge"):Promise<boolean>{
+     // A synchronous guard prevents accidental double-submit before React disables the list.
+     if(!canManage||working||loading||assignmentInFlight.current)return false;
+     if(dirty||!data?.layout||data.layout.id!==layoutId){
+       setAssignmentFeedback({kind:"error",message:"Hãy lưu sơ đồ trước khi chọn người ngồi."});return false;
+     }
+     assignmentInFlight.current=true;
+     setWorking(true);setAssignmentFeedback(null);
+     try{
+       const result=await postSeat({action:"assign",congressId,layoutId,expectedVersion:data.layout.version,
+         mode:assignMode,items});
+       if(!Number.isSafeInteger(result.version)||result.version! <= data.layout.version)
+         throw new Error("Máy chủ chưa xác nhận phiên bản ghế mới. Hãy làm mới sơ đồ trước khi phân tiếp.");
+       const version=result.version!;
+       const assignedAt=new Date().toISOString();
+       // The RPC is atomic: update only the assignment/version state without
+       // loading a new map. Reloading unmounts the editor and moves the viewport.
+       setData(current=>{
+         if(!current||current.layout?.id!==layoutId)return current;
+         return {...current,
+           layout:{...current.layout,version},
+           layouts:current.layouts.map(item=>item.id===layoutId?{...item,version}:item),
+           assignments:reconcileSeatAssignments(current.assignments,items,assignMode,layoutId,assignedAt)
+         };
+       });
+       setAssignmentFeedback({kind:"success",message:"Đã lưu phân công ghế. Có thể tiếp tục chọn ghế khác."});
+       return true;
+     }catch(reason){
+       setAssignmentFeedback({kind:"error",message:reason instanceof Error?reason.message:"Không phân công được ghế."});
+       return false;
+     }finally{
+       assignmentInFlight.current=false;
+       setWorking(false);
+     }
+   }
+   async function assignOne(personId:string|null){
+     if(!selectedSeat||selectedSeat.blocked||working||assignmentInFlight.current)return;
+     if(personId){
+       const person=delegatesById.get(personId);
+       if(!person||((selectedSeat.seatType==="guest")!==(person.delegate_type==="guest"))){
+         setAssignmentFeedback({kind:"error",message:"Loại ghế không phù hợp: ghế khách mời chỉ dành cho khách mời."});return;
+       }
+     }
+     const previous=personId?occupiedByDelegate.get(personId):undefined;
+     if(previous&&previous!==selectedSeat.id&&!window.confirm("Đại biểu đang có chỗ ngồi khác. Chuyển sang "+selectedSeat.code+"?"))return;
+     const occupant=assignments.get(selectedSeat.id);
+     if(occupant&&personId&&occupant!==personId&&!window.confirm("Ghế đang có người. Thay thế phân công hiện tại?"))return;
+     await applyAssignments([{seatId:selectedSeat.id,delegateId:personId}]);
+   }
   function pointerDown(event:React.PointerEvent<HTMLButtonElement>,seat:SeatDraft){
     if(mode!=="edit"||!canManage)return;
     drag.current={id:seat.id,startX:event.clientX,startY:event.clientY,seatX:seat.x,seatY:seat.y,moved:false};
@@ -528,8 +551,9 @@ export function SeatingClient({congressId,canManage}:Props){
       event.currentTarget.releasePointerCapture(event.pointerId);
   }
   function chooseSeat(id:string){
+    if(working||assignmentInFlight.current)return;
     if(draggedClick.current===id){draggedClick.current="";return;}
-    setSelectedSeatId(id);setDelegateQuery("");setNotice("");
+    setSelectedSeatId(id);setDelegateQuery("");setAssignmentFeedback(null);
   }
   async function exportExcel(){
     if(!data?.layout||dirty){setError("Hãy lưu sơ đồ trước khi tải mẫu Excel.");return;}
@@ -591,7 +615,7 @@ export function SeatingClient({congressId,canManage}:Props){
       delegateId:entry.delegateCode?data.delegates.find(d=>d.code.toUpperCase()===entry.delegateCode.toUpperCase())!.id:null
     }));
     if(importMode==="replace"&&!window.confirm("THAY THẾ toàn bộ phân công hiện tại của sơ đồ này? Ghế không có trong Excel sẽ bị bỏ phân công."))return;
-    await applyAssignments(items,importMode);
+    if(await applyAssignments(items,importMode)){setImportEntries([]);setImportIssues([]);}
   }
   const heading=data?.layout?.id===layoutId?data.layout.title:("Sơ đồ mới (chưa lưu)");
   return <div className="seating-studio space-y-6 pb-6">
@@ -611,6 +635,12 @@ export function SeatingClient({congressId,canManage}:Props){
       </div>
     </header>
 
+    {assignmentFeedback&&<div role={assignmentFeedback.kind==="error"?"alert":"status"}
+      className={"fixed right-4 top-20 z-[70] flex max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm font-semibold shadow-xl "+
+       (assignmentFeedback.kind==="error"?"border-red-200 bg-red-50 text-red-800":"border-emerald-200 bg-emerald-50 text-emerald-800")}>
+      <span className="flex-1">{assignmentFeedback.message}</span>
+      <button type="button" className="shrink-0 underline underline-offset-2" onClick={()=>setAssignmentFeedback(null)} aria-label="Đóng thông báo phân ghế">Đóng</button>
+    </div>}
     {error&&<div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
       <CircleAlert size={18} className="mr-2 inline"/>{error}
     </div>}
