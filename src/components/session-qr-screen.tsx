@@ -137,12 +137,12 @@ export function SessionQrScreen({congressId,sessions,initialSessionId,congressNa
   }catch(e){setError(e instanceof Error?e.message:"Không tải xuống được QR.");}
  }
 
- return <div className="mx-auto max-w-[1680px] space-y-5">
+ return <div className="mx-auto max-w-[1780px] space-y-5">
   <div className="flex flex-wrap items-start justify-between gap-4">
    <div>
-    <p className="page-kicker">HỆ THỐNG ĐIỀU HÀNH ĐẠI HỘI · TRỰC TIẾP</p>
+    <p className="page-kicker">TRUNG TÂM ĐIỂM DANH · MÀN HÌNH TRÌNH CHIẾU</p>
     <h1 className="page-title mt-2">Màn hình điểm danh đại biểu</h1>
-    <p className="page-description mt-2">Chào đón đại biểu trên màn hình lớn, theo dõi ghế và quét QR ngay tại hội trường.</p>
+    <p className="page-description mt-2">Theo dõi đại biểu đến dự, hiển thị QR và sơ đồ hội trường theo thời gian thực.</p>
    </div>
    <div className="flex flex-wrap gap-2">
     <Link className="btn btn-secondary" href={base}><ArrowLeft size={16}/> Quản lý phiên</Link>
@@ -150,7 +150,7 @@ export function SessionQrScreen({congressId,sessions,initialSessionId,congressNa
    </div>
   </div>
 
-  <div className="flex flex-wrap items-end justify-between gap-4 rounded-[16px] border border-[#dbe7ee] bg-white p-4 shadow-sm sm:px-6 sm:py-4">
+  <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] border border-[#d8e7ef] bg-white p-4 shadow-sm sm:px-6 sm:py-4">
    <div className="w-full min-w-0 sm:w-auto sm:min-w-[360px] sm:max-w-[600px] sm:flex-1">
     <label className="block text-xs font-bold text-[#516f81]" htmlFor="projection-session">Phiên điểm danh đang trình chiếu</label>
     <select id="projection-session" className="field mt-2 w-full" value={sessionId}
@@ -162,114 +162,130 @@ export function SessionQrScreen({congressId,sessions,initialSessionId,congressNa
    </div>
    {session&&<div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#617d8d]">
     <span><Clock3 size={14} className="mr-1 inline"/> {displayTime(session.starts_at)} – {displayTime(session.ends_at)}</span>
-    <span className={"rounded-full px-3 py-1.5 font-bold "+(canScan?"bg-[#e1f7ec] text-[#167853]":"bg-[#f4f0e6] text-[#8a6a30]")}>
+    <span className={"rounded-full px-3 py-1.5 font-bold "+(canScan?"bg-[#e1f7ec] text-[#167853]":"bg-[#fff4dc] text-[#946d2d]")}>
      {getWindowLabel(status)}
     </span>
    </div>}
   </div>
 
-  <section ref={screen} className="projection-stage relative isolate overflow-x-hidden overflow-y-auto rounded-[24px] border border-[#31475e] bg-[#101f33] text-white shadow-[0_26px_60px_rgba(12,33,54,.2)] fullscreen:h-dvh fullscreen:rounded-none fullscreen:border-0">
-   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_1%_0%,rgba(48,103,144,.18),transparent_35%),radial-gradient(ellipse_at_99%_32%,rgba(214,171,99,.08),transparent_42%)]"/>
-   <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-[3px] w-full bg-gradient-to-r from-[#a87334] via-[#ecd49e] to-[#3193bb]"/>
-   <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-7 xl:px-9">
-    <div className="flex min-w-0 items-center gap-3">
-     <BrandMark kind={congressKind} className="!h-[50px] !w-[50px] !flex-[0_0_50px] !border-white/15 !bg-white !p-1"/>
+  <section ref={screen} className="projection-stage projection-stage--daylight relative isolate overflow-x-hidden overflow-y-auto rounded-[26px] border border-[#cbdfea] bg-[#f2f8fc] text-[#173d55] shadow-[0_24px_70px_rgba(27,72,102,.13)] fullscreen:h-dvh fullscreen:rounded-none fullscreen:border-0">
+   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_5%,rgba(174,217,238,.36),transparent_42%),radial-gradient(ellipse_at_100%_75%,rgba(194,233,219,.28),transparent_46%)]"/>
+   <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 h-1 w-full bg-gradient-to-r from-[#097ca5] via-[#1aa6a0] to-[#e0ba70]"/>
+   <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-[#dce9f1] bg-white/95 px-4 py-3.5 sm:px-6 xl:px-8">
+    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+     <BrandMark kind={congressKind} className="!h-[54px] !w-[54px] !flex-[0_0_54px] !rounded-2xl !border-[#d7e6ef] !bg-white !p-1.5 !shadow-sm sm:!h-[64px] sm:!w-[64px] sm:!flex-[0_0_64px]"/>
      <div className="min-w-0">
-      <p className="truncate text-[10px] font-extrabold uppercase tracking-[.13em] text-[#e0c78f]">{congressName}</p>
-      <h2 className="mt-1 break-words text-[clamp(16px,1.7vw,22px)] font-extrabold tracking-tight text-white">{session?.name||"Chưa chọn phiên điểm danh"}</h2>
+      <p className="break-words text-[10px] font-extrabold uppercase tracking-[.11em] text-[#247d95] sm:text-[12px]">{congressName}</p>
+      <h2 className="mt-1 break-words text-[clamp(17px,1.8vw,26px)] font-black leading-[1.25] tracking-[-.025em] text-[#163b56]">{session?.name||"Chưa chọn phiên điểm danh"}</h2>
+      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-[#8ba5b4]">HỆ THỐNG ĐIỂM DANH ĐẠI HỘI</p>
      </div>
     </div>
-    <button type="button" onClick={()=>void toggleFullscreen()}
-     className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-3.5 text-[12px] font-extrabold text-white hover:bg-white/15">
-     {full?<Minimize2 size={16}/>:<Maximize2 size={16}/>}
-     {full?"Thoát toàn màn hình":"Chiếu toàn màn hình"}
-    </button>
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+     <span className="inline-flex items-center gap-2 rounded-full border border-[#c0e8da] bg-[#eafaf2] px-3 py-2 text-[11px] font-extrabold text-[#13785c]">
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#19ae78] shadow-[0_0_0_3px_#d1f3e2]"/>
+      ĐANG TRỰC TIẾP
+     </span>
+     <span className="hidden rounded-xl border border-[#dbe8f1] bg-[#f7fbfd] px-3 py-2 text-[14px] font-black tabular-nums text-[#2d607e] md:inline-flex" aria-label="Giờ hiện tại">
+      {new Date(clock).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",hour12:false})}
+     </span>
+     <button type="button" onClick={()=>void toggleFullscreen()}
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#cbdfe9] bg-white px-3.5 text-[12px] font-extrabold text-[#245e7b] shadow-sm transition-colors hover:border-[#7cb5ca] hover:bg-[#eff8fc]">
+      {full?<Minimize2 size={16}/>:<Maximize2 size={16}/>}
+      {full?"Thoát toàn màn hình":"Chiếu toàn màn hình"}
+     </button>
+    </div>
    </header>
 
-   <div className="relative grid grid-cols-3 gap-2 border-b border-white/10 bg-white/[.025] px-4 py-4 sm:gap-6 sm:px-7 xl:px-9" aria-label="Tình hình điểm danh">
-    <div className="border-r border-white/10">
-     <p className="text-[10px] font-extrabold uppercase tracking-[.07em] text-[#a8c0cf]">Tổng đại biểu</p>
-     <p className="mt-1 text-[clamp(24px,3vw,39px)] font-black tabular-nums tracking-tight text-white">{summary?.total||0}</p>
+   <div className="relative grid grid-cols-3 gap-2 border-b border-[#dbe9f1] bg-[#edf5f9]/75 px-3 py-3 sm:gap-3 sm:px-6 sm:py-4 xl:px-8" aria-label="Tình hình điểm danh">
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#d9e5ed] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(23,68,97,.04)] sm:px-5">
+     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#7caecb]"/>
+     <p className="text-[10px] font-extrabold uppercase tracking-[.04em] text-[#657f90] sm:text-[12px]">Tổng đại biểu</p>
+     <p className="mt-1 text-[clamp(25px,3vw,45px)] font-black tabular-nums tracking-[-.04em] text-[#183d5a]">{summary?.total||0}</p>
+     <p className="hidden text-[11px] font-semibold text-[#8aa1ae] sm:block">Theo danh sách Đại hội</p>
     </div>
-    <div className="border-r border-white/10">
-     <p className="text-[10px] font-extrabold uppercase tracking-[.07em] text-[#a8c0cf]">Đã tham dự</p>
-     <p className="mt-1 text-[clamp(24px,3vw,39px)] font-black tabular-nums tracking-tight text-[#90edc2]">{summary?.present||0}</p>
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#c9e8df] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(23,68,97,.04)] sm:px-5">
+     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#21a78b]"/>
+     <p className="text-[10px] font-extrabold uppercase tracking-[.04em] text-[#567c74] sm:text-[12px]">Đã tham dự</p>
+     <p className="mt-1 text-[clamp(25px,3vw,45px)] font-black tabular-nums tracking-[-.04em] text-[#0c8c74]">{summary?.present||0}</p>
+     <p className="hidden text-[11px] font-semibold text-[#6a9c91] sm:block">Đã ghi nhận điểm danh</p>
     </div>
-    <div>
-     <p className="text-[10px] font-extrabold uppercase tracking-[.07em] text-[#a8c0cf]">Tỷ lệ tham dự</p>
-     <p className="mt-1 text-[clamp(24px,3vw,39px)] font-black tabular-nums tracking-tight text-white">{summary?.percentage||0}<span className="ml-1 text-sm text-[#b0d2dc]">%</span></p>
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#d2e6f6] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(23,68,97,.04)] sm:px-5">
+     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#288cc1]"/>
+     <p className="text-[10px] font-extrabold uppercase tracking-[.04em] text-[#657f90] sm:text-[12px]">Tỷ lệ tham dự</p>
+     <p className="mt-1 text-[clamp(25px,3vw,45px)] font-black tabular-nums tracking-[-.04em] text-[#217eb0]">{summary?.percentage||0}<span className="ml-1 text-[clamp(12px,1.5vw,21px)]">%</span></p>
+     <p className="hidden text-[11px] font-semibold text-[#83a0b1] sm:block">Cập nhật theo thời gian thực</p>
     </div>
-    <div className="col-span-3 mt-1 h-[5px] overflow-hidden rounded-full bg-white/10"
+    <div className="col-span-3 mt-1 h-2 overflow-hidden rounded-full bg-[#d8e9ef]"
      role="progressbar" aria-label="Tiến độ điểm danh"
      aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary?.percentage??0}>
-     <div className="h-full rounded-full bg-gradient-to-r from-[#3dc492] to-[#e3c080] transition-[width] duration-700 motion-reduce:transition-none"
+     <div className="h-full rounded-full bg-gradient-to-r from-[#1ca994] via-[#24a9b0] to-[#2189b8] transition-[width] duration-700 motion-reduce:transition-none"
       style={{width:(summary?.percentage??0)+"%"}}/>
     </div>
    </div>
-    <div className="projection-operations relative min-h-0 min-w-0 items-stretch gap-4 p-3 sm:gap-5 sm:p-5 xl:p-6" data-projection-section="attendance-operations" data-projection-layout="welcome-qr-left-seating-right">
-     <div className="flex min-w-0 flex-col gap-4 sm:gap-5" data-projection-column="welcome-and-qr">
-      <div className="min-w-0" data-projection-section="latest-delegate">
-       {welcomeView}
+
+   <div className="projection-operations relative min-h-0 min-w-0 items-stretch gap-3 p-3 sm:gap-4 sm:p-4 xl:gap-5 xl:p-5" data-projection-section="attendance-operations" data-projection-layout="welcome-qr-left-seating-right">
+    <div className="flex min-w-0 flex-col gap-3 sm:gap-4" data-projection-column="welcome-and-qr">
+     <div className="min-w-0" data-projection-section="latest-delegate">{welcomeView}</div>
+
+     <div className="flex min-w-0 flex-col gap-3" data-projection-section="session-qr">
+      <div className="flex min-h-0 flex-col overflow-hidden rounded-[22px] border border-[#d5e5ed] bg-white p-4 shadow-[0_12px_34px_rgba(20,74,106,.07)] sm:p-5">
+       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e4edf3] pb-3">
+        <span className="flex items-center gap-2 text-[14px] font-extrabold tracking-[.03em] text-[#194f70]">
+         <span className="rounded-xl bg-[#eaf6fb] p-2 text-[#1686b2]"><QrCode size={19}/></span> MÃ QR ĐIỂM DANH
+        </span>
+        <span className={"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-bold "+(canScan?"border-[#caead9] bg-[#ecfaf3] text-[#128364]":"border-[#f2ddbb] bg-[#fff8ea] text-[#947137]")}>
+         <span aria-hidden="true" className={"h-2 w-2 rounded-full "+(canScan?"bg-[#23b580]":"bg-[#d8a34e]")}/>
+         {canScan?"Đang nhận điểm danh":"Ngoài giờ điểm danh"}
+        </span>
+       </div>
+       <div className="flex flex-1 items-center justify-center rounded-[18px] bg-[linear-gradient(145deg,#f5fafd,#eef8f7)] px-3 py-3">
+        <button type="button" disabled={!visible} onClick={()=>setDownloadOpen(true)}
+         title="Nhấn mã QR để tải ảnh PNG hoặc SVG" aria-label="Mở tùy chọn tải xuống mã QR của phiên"
+         className="projection-qr-clickable group flex aspect-square w-[min(72vw,310px)] shrink-0 items-center justify-center rounded-[19px] border-[6px] border-white bg-white p-2.5 shadow-[0_7px_26px_rgba(32,95,123,.13),0_0_0_1px_#d9e8ee] outline-offset-4 transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-default disabled:hover:translate-y-0 sm:w-[310px]">
+         {visible&&ticket?
+          <QRCodeSVG ref={qrSvg} value={ticket.url} size={256} level="M" marginSize={2}
+           className="h-full w-full" title={"QR điểm danh "+session?.name}/>:
+          <div className="flex max-w-[240px] flex-col items-center gap-3 text-center text-[#7c96a3]">
+           <Clock3 size={42}/>
+           <p className="text-sm font-bold leading-6">Đang tải mã QR hoặc phiên chưa cho phép QR theo phiên.</p>
+          </div>}
+        </button>
+       </div>
+       <p className="mt-3 text-center text-[13px] font-black tracking-[.04em] text-[#144d6a]">{visible?"ĐƯA CAMERA ĐIỆN THOẠI VÀO MÃ QR":"ĐANG CHỜ KÍCH HOẠT QR"}</p>
+       <p className="mt-1 text-center text-[12px] leading-5 text-[#698899]">{visible?"Đăng nhập tài khoản đại biểu để hệ thống ghi nhận đúng phiên.":"Chọn phiên cho phép điểm danh bằng QR."}</p>
+       <div className="projection-qr-actions mt-3 grid grid-cols-2 gap-2">
+        <button type="button" disabled={!visible} onClick={()=>setDownloadOpen(true)}
+         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#127ea3] px-3 text-xs font-extrabold text-white shadow-sm hover:bg-[#096a8d] disabled:opacity-50">
+         <Download size={16}/> Tải mã QR
+        </button>
+        <button type="button" disabled={!visible} onClick={()=>void copy()}
+         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#c9dfe9] bg-[#f6fbfd] px-3 text-xs font-bold text-[#245f7c] hover:bg-[#ecf7fb] disabled:opacity-50">
+         {copied?<Check size={15}/>:<Copy size={15}/>} {copied?"Đã sao chép":"Sao chép liên kết"}
+        </button>
+       </div>
+       <div className="projection-qr-note mt-3 flex items-start gap-2 rounded-xl border border-[#dceee8] bg-[#f3faf7] px-3 py-2.5 text-[11px] leading-5 text-[#537e72]">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#1a9f7d]"/>
+        QR giữ nguyên trong phiên. Chỉ tài khoản đại biểu hợp lệ mới có thể điểm danh khi phiên đang mở.
+       </div>
       </div>
-      <div data-projection-section="arrival-queue">
-       {queueView}
-      </div>
-    <div className="flex min-w-0 flex-col gap-4" data-projection-section="session-qr">
-     <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-white/15 bg-[#1b3048] p-4 shadow-[0_12px_34px_rgba(2,13,27,.13)] sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-       <span className="flex items-center gap-2 text-[14px] font-extrabold text-white"><QrCode size={18} className="text-[#e8ca8f]"/> QR ĐIỂM DANH</span>
-       <span className={"inline-flex items-center gap-1.5 text-[11px] font-semibold "+(canScan?"text-[#80e8ba]":"text-[#ead19c]")}>
-        <span className={"h-2 w-2 rounded-full "+(canScan?"bg-[#50dfa7]":"bg-[#d8b46c]")}/>
-        {canScan?"Đang nhận điểm danh":"Ngoài giờ điểm danh"}
-       </span>
-      </div>
-      <div className="flex flex-1 items-center justify-center">
-       <button type="button" disabled={!visible} onClick={()=>setDownloadOpen(true)}
-        title="Nhấn mã QR để tải ảnh PNG hoặc SVG"
-        aria-label="Mở tùy chọn tải xuống mã QR của phiên"
-        className="projection-qr-clickable group flex aspect-square w-[min(72vw,290px)] shrink-0 items-center justify-center rounded-[18px] border-[7px] border-[#f1eee7] bg-white p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.22)] outline-offset-4 transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-default disabled:hover:translate-y-0 sm:w-[290px]">
-        {visible&&ticket?
-         <QRCodeSVG ref={qrSvg} value={ticket.url} size={256} level="M" marginSize={2}
-          className="h-full w-full" title={"QR điểm danh "+session?.name}/>:
-         <div className="flex max-w-[240px] flex-col items-center gap-3 text-center text-[#7c96a3]">
-          <Clock3 size={42}/>
-          <p className="text-sm font-bold leading-6">Đang tải mã QR hoặc phiên chưa cho phép QR theo phiên.</p>
-         </div>}
-       </button>
-      </div>
-      <p className="mt-4 text-center text-[13px] font-extrabold text-white">{visible?"MỞ CAMERA ĐIỆN THOẠI VÀ QUÉT MÃ":"ĐANG CHỜ KÍCH HOẠT QR"}</p>
-       <p className="mt-1 text-center text-[11px] leading-5 text-[#b8ccd8]">{visible?"Đăng nhập tài khoản đại biểu để hệ thống ghi nhận đúng phiên.":"Chọn phiên cho phép điểm danh bằng QR."}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-       <button type="button" disabled={!visible} onClick={()=>setDownloadOpen(true)}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e7ca8e] px-3 text-xs font-extrabold text-[#263b4a] hover:bg-[#f5dca3] disabled:opacity-50">
-        <Download size={16}/> Tải mã QR
-       </button>
-       <button type="button" disabled={!visible} onClick={()=>void copy()}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[.04] px-3 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-50">
-        {copied?<Check size={15}/>:<Copy size={15}/>} {copied?"Đã sao chép":"Sao chép liên kết"}
-       </button>
-      </div>
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-3 text-[11px] leading-5 text-[#c5d8e2]">
-       <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#77e6b2]"/>
-       Mã QR không thay đổi trong phiên. Hệ thống chỉ xác nhận điểm danh khi phiên mở và đại biểu đăng nhập đúng tài khoản.
-      </div>
+      {error&&<p role="alert" className="rounded-xl border border-[#f2cac7] bg-[#fff2ef] px-4 py-3 text-xs font-semibold text-[#a44b42]">{error}</p>}
+      {localQr&&<p role="status" className="rounded-xl border border-[#efd9aa] bg-[#fff8e7] px-4 py-3 text-xs leading-5 text-[#906929]">
+       Liên kết QR đang dùng localhost. Hãy mở trang bằng IP LAN hoặc cấu hình SESSION_QR_BASE_URL trước khi phát mã cho đại biểu.
+      </p>}
      </div>
 
-     {error&&<p role="alert" className="rounded-lg border border-[#e6bca4]/40 bg-[#ffe8ce]/10 px-4 py-3 text-xs text-[#ffdfc6]">{error}</p>}
-     {localQr&&<p role="status" className="rounded-lg bg-[#ffe8ce]/10 px-4 py-3 text-xs leading-5 text-[#ffe2b9]">
-      Liên kết QR đang dùng localhost. Hãy mở trang bằng IP LAN hoặc cấu hình SESSION_QR_BASE_URL trước khi phát mã cho đại biểu.
-     </p>}
+     <div data-projection-section="arrival-queue" data-has-waiting={waiting.length>0}>{queueView}</div>
     </div>
-     </div>
+
     <div className="min-w-0" data-projection-section="seat-map">
      {seatingView}
-     {liveError&&<p role="status" className="mt-3 rounded-lg border border-white/10 bg-white/10 px-4 py-3 text-xs text-[#f9e2be]">Sơ đồ chưa cập nhật: {liveError}</p>}
+     {liveError&&<p role="status" className="mt-3 rounded-xl border border-[#efd8af] bg-[#fff7e7] px-4 py-3 text-xs font-semibold text-[#956927]">Sơ đồ chưa cập nhật: {liveError}</p>}
     </div>
    </div>
-   <footer className="relative flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 px-5 py-3 text-center text-[11px] text-[#afd4dc]">
-    <span className="inline-flex items-center gap-1.5"><Smartphone size={14}/> Đại biểu quét bằng điện thoại và đăng nhập tài khoản cá nhân</span>
-    <span>·</span>
-    <span>{connection==="realtime"?"Realtime đang kết nối · cập nhật tức thời":"Đang tự đồng bộ dự phòng"} · lượt mới được đưa vào hàng chờ theo thứ tự</span>
+
+   <footer className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#dce8f0] bg-white px-5 py-3 text-center text-[11px] font-semibold text-[#5d7c8c] sm:px-7">
+    <span className="inline-flex items-center gap-1.5"><Smartphone size={15}/> Đại biểu quét bằng điện thoại và đăng nhập tài khoản cá nhân</span>
+    <span className="inline-flex items-center gap-2"><span aria-hidden="true" className={"h-2 w-2 rounded-full "+(connection==="realtime"?"bg-[#24ae81]":"bg-[#e9ad45]")}/>{connection==="realtime"?"Realtime đang kết nối · cập nhật tức thời":"Đang tự đồng bộ dự phòng"}</span>
    </footer>
 
    {downloadOpen&&visible&&<div role="presentation" onMouseDown={e=>{

@@ -18,71 +18,70 @@ import type {CongressKind} from "@/components/brand-mark";
   blocked:"border-[#536e7a] bg-[#42606a] text-[#a8c2cb]"
  };
 
-export function ProjectionWelcome({data,congressName,compact=false,featured,congressKind="doan"}:{data:LiveDashboardData|null;congressName:string;compact?:boolean;featured?:LiveCheckin|null;congressKind?:CongressKind}){
-  const latest=featured||data?.checkins[0]; const person=latest?data?.delegates.find(x=>x.id===latest.delegate_id):null;
- const seat=person?data?.seats.find(s=>
-  data.assignments.some(a=>a.seat_id===s.id&&a.delegate_id===person.id)):null;
+export function ProjectionWelcome({data,congressName,compact=false,featured,congressKind="doan"}:{
+ data:LiveDashboardData|null;congressName:string;compact?:boolean;featured?:LiveCheckin|null;congressKind?:CongressKind
+}){
+ const latest=featured||data?.checkins[0];
+ const person=latest?data?.delegates.find(x=>x.id===latest.delegate_id):null;
+ const seat=person?data?.seats.find(s=>data.assignments.some(a=>a.seat_id===s.id&&a.delegate_id===person.id)):null;
  const projectedNumbers=projectAttendanceSeats(data?.layout,data?.seats||[]).seatNumbers;
-  const role=person?.delegate_type==="official"?"ĐẠI BIỂU CHÍNH THỨC":
+ const role=person?.delegate_type==="official"?"ĐẠI BIỂU CHÍNH THỨC":
   person?.delegate_type==="alternate"?"ĐẠI BIỂU DỰ KHUYẾT":"KHÁCH MỜI";
  return <section aria-label="Đại biểu vừa điểm danh"
-  className={"projection-welcome relative isolate min-w-0 overflow-hidden rounded-[22px] border border-[#416184] bg-[#152943] text-white shadow-[0_18px_48px_rgba(0,11,27,.22)]"+(compact?" projection-welcome--compact":"")}>
-  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_10%,rgba(57,110,144,.34),transparent_42%),radial-gradient(ellipse_at_10%_98%,rgba(223,184,107,.11),transparent_45%)]"/>
-  <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-[360px] w-[360px] rounded-full border-[44px] border-white/[.035]"/>
-  <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#a87b37] via-[#e7cc89] to-[#318aaa]"/>
-  <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 sm:px-7">
-   <span className="inline-flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[.14em] text-[#e9c98d]">
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#d8b775]/45 bg-[#d2a75e]/10">
-     <CheckCircle2 size={15} strokeWidth={2.4}/>
-    </span>
-    Chào mừng đại biểu
+  className={"projection-welcome relative isolate min-w-0 overflow-hidden rounded-[22px] border border-[#d4e5ed] bg-white text-[#173e57] shadow-[0_12px_35px_rgba(25,85,118,.08)]"+(compact?" projection-welcome--compact":"")}>
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_100%_5%,rgba(187,227,238,.30),transparent_53%),linear-gradient(115deg,#ffffff_0%,#f8fcff_62%,#f1faf8_100%)]"/>
+  <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-[310px] w-[310px] rounded-full border-[39px] border-[#d4e9ed]/40"/>
+  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#1387b4] via-[#2bb3aa] to-[#e5c17c]"/>
+  <header className="relative flex flex-wrap items-center justify-between gap-2 border-b border-[#e1edf2] px-5 py-3 sm:px-6">
+   <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-[#176b8f]">
+    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#cde6f1] bg-[#e6f5fb] text-[#1285b0]">
+     <CheckCircle2 size={17} strokeWidth={2.3}/>
+    </span> CHÀO MỪNG ĐẠI BIỂU
    </span>
-   <span className="inline-flex items-center gap-2 rounded-full border border-[#77bdab]/25 bg-[#15785b]/20 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.12em] text-[#9be7c7]">
-    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#5de4af]"/> Theo thời gian thực
+   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bdebd9] bg-[#edfaf4] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.04em] text-[#0c8768]">
+    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#21b586]"/> ĐIỂM DANH TRỰC TIẾP
    </span>
   </header>
   {!person||!latest?
-   <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-3 px-6 py-10 text-center sm:min-h-[270px]">
-    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#ccaa70]/30 bg-white/[.07] text-[#e5c88e]">
-     <Users size={31} strokeWidth={1.6}/>
+   <div className="relative flex min-h-[220px] flex-col items-center justify-center gap-3 px-6 py-8 text-center sm:min-h-[230px]">
+    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#c9e4ef] bg-[#eaf6fb] text-[#1886ae] shadow-sm">
+     <Users size={30} strokeWidth={1.7}/>
     </div>
-    <h3 className="mt-2 text-[clamp(20px,2.4vw,30px)] font-extrabold tracking-tight text-white">
+    <h3 className="mt-1 text-[clamp(20px,2.3vw,29px)] font-black tracking-[-.025em] text-[#194969]">
      Trân trọng chào mừng đại biểu đến dự Đại hội
     </h3>
-    <p className="max-w-[510px] text-[12px] leading-6 text-[#b1cbdb]">
-     Khi có lượt điểm danh, chân dung, họ tên, đơn vị và vị trí ghế của đại biểu sẽ xuất hiện tại đây.
+    <p className="max-w-[520px] text-[12px] leading-6 text-[#61869b]">
+     Màn hình sẽ tự động hiển thị ảnh, họ tên, đơn vị và vị trí ghế ngay khi đại biểu điểm danh.
     </p>
    </div>:
-   <div key={latest.id} className="projection-arrival relative grid min-h-[255px] items-center gap-5 px-5 py-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-7 sm:px-7 sm:py-6 xl:grid-cols-[172px_minmax(0,1fr)] xl:gap-9">
-    <div className="projection-portrait relative mx-auto w-[132px] sm:w-[150px] xl:w-[172px]">
-     <div aria-hidden="true" className="absolute -inset-2 rounded-[22px] border border-[#dfbc7b]/30"/>
-     <div className="relative aspect-[3/4] overflow-hidden rounded-[16px] border-[4px] border-[#e9d49f] bg-[#e8f1f5] shadow-[0_18px_32px_rgba(0,0,0,.25)]">
+   <div key={latest.id} className="projection-arrival relative grid min-h-[245px] items-center gap-5 px-5 py-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-6 sm:px-6 xl:grid-cols-[168px_minmax(0,1fr)] xl:gap-8">
+    <div className="projection-portrait relative mx-auto w-[132px] sm:w-[150px] xl:w-[168px]">
+     <div aria-hidden="true" className="absolute -inset-2 rounded-[23px] border border-[#acd9e9]"/>
+     <div className="relative aspect-[3/4] overflow-hidden rounded-[16px] border-[5px] border-white bg-[#e8f1f6] shadow-[0_12px_28px_rgba(27,83,112,.18)]">
       <DelegatePortrait delegateId={person.id} fullName={person.full_name}
-        photoPath={person.photo_path} kind={congressKind} width={172} height={228}
-        priority className="h-full w-full"/>
+       photoPath={person.photo_path} kind={congressKind} width={172} height={228}
+       priority className="h-full w-full"/>
      </div>
     </div>
     <div className="min-w-0 text-center sm:text-left">
-     <div className="mb-2 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e6bf7b]">
-      <span className="h-px w-6 bg-[#d9b47c]"/> {role}
-     </div>
-     <h3 className="projection-delegate-name break-words text-[clamp(26px,3.9vw,55px)] font-black leading-[1.11] tracking-[-.045em] text-white [text-wrap:balance]">
+     <span className="inline-flex items-center gap-2 rounded-full border border-[#cae4f0] bg-[#e7f4fb] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.11em] text-[#227c9f]">{role}</span>
+     <h3 className="projection-delegate-name mt-3 break-words text-[clamp(28px,3.9vw,55px)] font-black leading-[1.1] tracking-[-.04em] text-[#123e5e] [text-wrap:balance]">
       {person.full_name}
      </h3>
-     <p className="mt-2 text-[12px] font-semibold leading-6 text-[#bcd3e1] sm:text-[14px]">
+     <p className="mt-2 text-[12px] font-semibold leading-6 text-[#597d93] sm:text-[14px]">
       Trân trọng chào mừng đến dự {congressName}
      </p>
-     <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-      <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[.09] px-3.5 py-2.5 text-[12px] font-semibold text-[#e1edf3]">
-       <Users size={16} className="shrink-0 text-[#e8c48a]"/>
+     <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+      <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-[#d6e6ee] bg-white px-3 py-2 text-[12px] font-semibold text-[#345f78] shadow-sm">
+       <Users size={16} className="shrink-0 text-[#208db4]"/>
        <span className="min-w-0 break-words">{person.unit||"Chưa cập nhật đơn vị"}</span>
       </span>
-      <span className="inline-flex items-center gap-2 rounded-xl border border-[#e0b96e]/35 bg-[#d1a65e]/15 px-3.5 py-2.5 text-[12px] font-extrabold text-[#f0d493]">
+      <span className="inline-flex items-center gap-2 rounded-xl border border-[#bbe9d5] bg-[#eaf9f2] px-3 py-2 text-[12px] font-extrabold text-[#0d7e61]">
        <MapPin size={16}/> Ghế {seat?projectedSeatCode(seat,projectedNumbers):"chưa phân"}
       </span>
      </div>
-     <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-[#aecad7] sm:justify-start">
-      <span className="inline-flex items-center gap-1.5 font-bold text-[#9be7c6]"><CheckCircle2 size={16}/> Đã ghi nhận điểm danh</span>
+     <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-[#608297] sm:justify-start">
+      <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0d9572]"><CheckCircle2 size={16}/> Đã ghi nhận điểm danh</span>
       <span className="inline-flex items-center gap-1.5"><Clock3 size={14}/> {displayTime(latest.checked_in_at)}</span>
      </div>
     </div>
@@ -98,30 +97,30 @@ export function ProjectionArrivalQueue({data,waiting,congressKind="doan"}:{
  const assigned=new Map((data?.assignments||[]).map(row=>[row.delegate_id,row.seat_id]));
  const projectedNumbers=projectAttendanceSeats(data?.layout,data?.seats||[]).seatNumbers;
  const seats=new Map((data?.seats||[]).map(seat=>[seat.id,projectedSeatCode(seat,projectedNumbers)]));
- return <section aria-label="Hàng chờ chào mừng đại biểu" className="rounded-[18px] border border-[#416184] bg-[#1b3048] px-4 py-3 text-white sm:px-5" aria-live="polite">
-  <div className="flex items-center justify-between gap-3">
-   <h3 className="text-[13px] font-extrabold text-[#f0d493]">HÀNG CHỜ ĐẠI BIỂU VỪA ĐẾN</h3>
-   <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-extrabold">{waiting.length} đang chờ</span>
+ return <section aria-label="Hàng chờ chào mừng đại biểu" className="rounded-[18px] border border-[#d7e6ee] bg-white px-4 py-3 shadow-[0_6px_20px_rgba(24,85,112,.045)] sm:px-5" aria-live="polite">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+   <h3 className="text-[12px] font-extrabold uppercase tracking-[.07em] text-[#2d6481]">ĐẠI BIỂU TIẾP THEO</h3>
+   <span className="rounded-full border border-[#d7eaf1] bg-[#f2f9fb] px-3 py-1 text-[11px] font-extrabold text-[#38738d]">{waiting.length} đang chờ</span>
   </div>
-  {!waiting.length?<p className="mt-2 text-[11px] text-[#b6cbd8]">Lượt điểm danh mới sẽ được chào lần lượt, không bỏ sót khi nhiều đại biểu quét cùng lúc.</p>:
+  {!waiting.length?<p className="mt-2 text-[11px] leading-5 text-[#7692a2]">Hệ thống chào đón lần lượt khi có nhiều đại biểu điểm danh cùng lúc.</p>:
    <div className="mt-3 grid gap-2">
     {waiting.slice(0,3).map((checkin,i)=>{
      const person=delegates.get(checkin.delegate_id);
      const seat=seats.get(assigned.get(checkin.delegate_id)||"")||"Chưa phân";
-     return <div key={checkin.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.06] p-2.5">
-      <span className="w-5 shrink-0 text-center text-[12px] font-black text-[#eed29c]">{i+1}</span>
+     return <div key={checkin.id} className="flex items-center gap-3 rounded-xl border border-[#e0ebf0] bg-[#f7fbfd] p-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e3f2f8] text-[12px] font-black text-[#197ca4]">{i+1}</span>
       {person?<DelegatePortrait delegateId={person.id} fullName={person.full_name}
-        photoPath={person.photo_path} kind={congressKind} width={48} height={64}
-        className="h-14 w-11 rounded-lg border border-white/15"/>:
-       <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10"><UserRound size={21}/></span>}
+       photoPath={person.photo_path} kind={congressKind} width={48} height={64}
+       className="h-14 w-11 rounded-lg border border-[#d3e4ed]"/>:
+       <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-lg bg-[#e8f1f6] text-[#668ba0]"><UserRound size={21}/></span>}
       <div className="min-w-0 flex-1">
-       <p className="break-words text-[13px] font-extrabold leading-5 text-white">{person?.full_name||"Đại biểu"}</p>
-       <p className="mt-0.5 break-words text-[11px] leading-4 text-[#c6dbe5]">{person?.unit||"Chưa cập nhật đơn vị"}</p>
-       <p className="mt-1 text-[10px] font-bold text-[#e6c98e]">{person?.delegate_type==="guest"?"Khách mời":person?.delegate_type==="alternate"?"Dự khuyết":"Chính thức"} · Ghế {seat} · {displayTime(checkin.checked_in_at)}</p>
+       <p className="break-words text-[13px] font-extrabold leading-5 text-[#214f6b]">{person?.full_name||"Đại biểu"}</p>
+       <p className="mt-0.5 break-words text-[11px] leading-4 text-[#68889a]">{person?.unit||"Chưa cập nhật đơn vị"}</p>
+       <p className="mt-1 text-[10px] font-bold text-[#147d83]">{person?.delegate_type==="guest"?"Khách mời":person?.delegate_type==="alternate"?"Dự khuyết":"Chính thức"} · Ghế {seat} · {displayTime(checkin.checked_in_at)}</p>
       </div>
      </div>;
     })}
-    {waiting.length>3&&<p className="text-center text-[11px] font-semibold text-[#e6c98e]">Còn {waiting.length-3} đại biểu tiếp theo trong hàng chờ</p>}
+    {waiting.length>3&&<p className="text-center text-[11px] font-semibold text-[#408297]">Còn {waiting.length-3} đại biểu tiếp theo trong hàng chờ</p>}
    </div>}
  </section>;
 }
@@ -140,44 +139,44 @@ export function ProjectionSeatingMap({data,congressId,compact=false,featuredDele
   const people=new Map((data?.delegates||[]).map(d=>[d.id,d]));
   const seated=new Set((data?.assignments||[]).map(a=>a.delegate_id));
   const missingSeat=(data?.checkins||[]).filter(c=>people.has(c.delegate_id)&&!seated.has(c.delegate_id)).length;
-  return <section className="projection-seating-map flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-white/15 bg-[#1b3048] shadow-[0_12px_34px_rgba(2,13,27,.13)]">
-   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
+  return <section className="projection-seating-map flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#d2e4ed] bg-white shadow-[0_12px_36px_rgba(22,84,112,.07)]">
+   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfebf1] bg-[#fbfdff] px-4 py-4 sm:px-6">
     <div>
-     <h3 className="flex items-center gap-2 text-[16px] font-extrabold text-white"><LayoutGrid size={18} className="text-[#e4c58c]"/> SƠ ĐỒ HỘI TRƯỜNG</h3>
-     <p className="mt-1 text-[11px] text-[#a5c8d0]">{layout?layout.title:"Chưa chọn sơ đồ ghế riêng cho phiên này"}</p>
+     <h3 className="flex items-center gap-2 text-[16px] font-extrabold tracking-[.01em] text-[#194d6b]"><LayoutGrid size={19} className="text-[#1488b4]"/> SƠ ĐỒ HỘI TRƯỜNG</h3>
+     <p className="mt-1 text-[12px] font-medium text-[#6f8ca0]">{layout?layout.title:"Chưa chọn sơ đồ ghế riêng cho phiên này"}</p>
     </div>
     <div className="flex flex-wrap items-center gap-3">
-     <span className="rounded-full border border-[#6bc9a6]/25 bg-[#174d49] px-3 py-1.5 text-[12px] font-extrabold text-[#9af0c5]">
+     <span className="rounded-full border border-[#c6eadb] bg-[#ebfaf2] px-3 py-1.5 text-[12px] font-extrabold text-[#0e8463]">
       {summary?.present||0} / {summary?.total||0} đại biểu có mặt
      </span>
-     <span className="rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-extrabold text-white">{summary?.percentage||0}%</span>
+     <span className="rounded-full border border-[#cde4f1] bg-[#eaf5fb] px-3 py-1.5 text-[12px] font-extrabold text-[#2277a2]">{summary?.percentage||0}%</span>
     </div>
    </div>
-   <div className="flex flex-wrap gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+   <div className="flex flex-wrap gap-x-4 gap-y-2 border-b border-[#e7f0f3] bg-[#f8fbfd] px-4 py-3 sm:px-6">
     {([
      ["present","Đã đến"],["absent","Chưa đến"],
      ["unassigned","Ghế trống"],["blocked","Không sử dụng"]
     ] as [LiveSeatState,string][]).map(([key,label])=>
-     <span key={key} className="flex items-center gap-1.5 text-[11px] text-[#d3e7ed]">
+     <span key={key} className="flex items-center gap-1.5 text-[12px] font-semibold text-[#4b7186]">
       <span className={"h-3.5 w-3.5 rounded-[4px] border "+colors[key]}/>{label}
      </span>)}
-    <span className="text-[11px] text-[#a9c4ce]">Viền tím: khách mời</span>
+    <span className="text-[11px] font-semibold text-[#6f8fa2]">Viền tím: khách mời</span>
    </div>
-   {missingSeat>0&&<div role="status" className="mx-4 mb-3 rounded-xl border border-[#f0c77b]/40 bg-[#7a5521]/30 px-3 py-2 text-[11px] leading-5 text-[#ffe3a8] sm:mx-6">
+   {missingSeat>0&&<div role="status" className="mx-4 mb-3 rounded-xl border border-[#f0ddaf] bg-[#fff7e7] px-3 py-2 text-[11px] font-semibold leading-5 text-[#875f20] sm:mx-6">
     {missingSeat} đại biểu đã điểm danh nhưng chưa được gán ghế trong sơ đồ phiên này. Ghế chỉ đổi màu khi có phân công hợp lệ.
     <Link href={"/congresses/"+congressId+"/seating"} className="ml-2 font-extrabold underline underline-offset-2">Xếp ghế trong quản trị</Link>
    </div>}
-   {!layout?<div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center text-[#bed4dc]">
+   {!layout?<div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center text-[#53788f]">
     <Armchair size={34}/>
     <p className="text-[13px] font-semibold">Phiên này chưa được gắn sơ đồ hội trường.</p>
-    <Link className="rounded-lg bg-white px-4 py-2 text-xs font-bold text-[#15516a]"
+    <Link className="rounded-lg bg-[#1684a9] px-4 py-2 text-xs font-bold text-white hover:bg-[#0d6b8f]"
      href={"/congresses/"+congressId+"/attendance"}>Gắn sơ đồ trong Quản lý phiên →</Link>
-   </div>:!valid?<p className="px-6 py-7 text-sm text-[#fad4b8]">Kích thước sơ đồ không hợp lệ. Kiểm tra trong mục Sơ đồ ghế.</p>:
-   <div className="flex min-h-0 flex-1 flex-col justify-center overflow-x-auto px-3 pb-5 sm:px-6" tabIndex={0}
+   </div>:!valid?<p className="px-6 py-7 text-sm font-semibold text-[#a35e37]">Kích thước sơ đồ không hợp lệ. Kiểm tra trong mục Sơ đồ ghế.</p>:
+   <div className="flex min-h-0 flex-1 flex-col justify-center overflow-x-auto bg-white px-3 pb-5 pt-1 sm:px-6" tabIndex={0}
     aria-label="Lưới sơ đồ ghế theo lượt điểm danh">
-    <div className="mx-auto rounded-[16px] border border-[#c9d8e2] bg-[#f7fafc] p-3 shadow-[0_8px_24px_rgba(0,0,0,.12)] sm:p-5"
+    <div className="mx-auto rounded-[16px] border border-[#d3e4ed] bg-[#f7fbfd] p-3 shadow-[0_6px_24px_rgba(18,72,100,.06)] sm:p-5"
      style={{width:"max-content",minWidth:"100%"}}>
-     <p className="mx-auto mb-4 max-w-[300px] rounded-b-xl border-x border-b border-[#bfd3df] bg-[#dceaf1] px-5 py-2 text-center text-[11px] font-extrabold tracking-widest text-[#436e81]">
+     <p className="mx-auto mb-4 max-w-[320px] rounded-b-xl border-x border-b border-[#b5d8e7] bg-[#e2f3fb] px-5 py-2 text-center text-[11px] font-extrabold tracking-[.14em] text-[#256c90]">
       {layout.stage_label||"SÂN KHẤU"}
      </p>
      <div className={compact?"grid gap-[3px]":"grid gap-1"} style={{
@@ -204,10 +203,10 @@ export function ProjectionSeatingMap({data,congressId,compact=false,featuredDele
      </div>
     </div>
    </div>}
-   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 px-5 py-3 text-[11px] font-semibold text-[#d3e5ea] sm:px-7">
-    <span className="text-[#99ebc5]">Đã đến: {summary?.seats.present||0} ghế</span>
-    <span className="text-[#f5d195]">Chưa đến: {summary?.seats.absent||0} ghế</span>
-    <span className="text-[#accad2]">Ghế viền vàng: đại biểu vừa điểm danh.</span>
+   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#e0ecf2] bg-[#f8fbfd] px-5 py-3 text-[11px] font-semibold text-[#57798d] sm:px-7">
+    <span className="text-[#0f8d6c]">Đã đến: {summary?.seats.present||0} ghế</span>
+    <span className="text-[#a87929]">Chưa đến: {summary?.seats.absent||0} ghế</span>
+    <span className="text-[#64859b]">Ghế viền vàng: đại biểu vừa điểm danh.</span>
    </div>
   </section>;
  }
